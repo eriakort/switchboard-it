@@ -1,0 +1,155 @@
+export type AppView = 'bridge' | 'roadmap' | 'arcade' | 'guide';
+
+export type TrackId =
+  | 'support'
+  | 'cloud'
+  | 'security'
+  | 'data'
+  | 'engineering';
+
+export type TierNumber = 1 | 2 | 3 | 4;
+
+export type GameId =
+  | 'binary-circuit'
+  | 'packet-router'
+  | 'outage-responder'
+  | 'cloud-architect';
+
+export interface PriorBackground {
+  id: string;
+  label: string;
+  examples: string;
+  superpower: string;
+  primaryTrack: TrackId;
+  secondaryTrack: TrackId;
+  bridgeReason: string;
+  firstWeekAction: string;
+}
+
+export interface CareerTrack {
+  id: TrackId;
+  name: string;
+  tagline: string;
+  rampMonths: string;
+  entryRoles: string[];
+  advancedRoles: string[];
+  transferableStrengths: string[];
+  starterCerts: string[];
+  keyTools: string[];
+  recommendedGame: GameId;
+}
+
+export interface LessonCheck {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface CurriculumModule {
+  id: string;
+  tier: TierNumber;
+  tierLabel: string;
+  track: TrackId | 'all';
+  title: string;
+  durationMinutes: number;
+  summary: string;
+  mentalModel: string;
+  keyConcepts: string[];
+  handsOnSnippet: {
+    label: string;
+    code: string;
+  };
+  check: LessonCheck;
+  linkedGame?: GameId;
+}
+
+export interface GameHighScores {
+  'binary-circuit': number;
+  'packet-router': number;
+  'outage-responder': number;
+  'cloud-architect': number;
+}
+
+export interface UserProgress {
+  selectedBackgroundId: string | null;
+  selectedTrackId: TrackId;
+  workStyle: 'hands-on' | 'analytical' | 'protective' | 'builders';
+  completedModuleIds: string[];
+  highScores: GameHighScores;
+  completedGames: GameId[];
+  completedDrills: string[];
+  soundEnabled: boolean;
+}
+
+export interface LogicGateChallenge {
+  id: string;
+  title: string;
+  tierLabel: string;
+  description: string;
+  gateA: 'AND' | 'OR' | 'XOR';
+  gateB: 'AND' | 'OR';
+  invertC: boolean;
+  hint: string;
+}
+
+export interface NetworkPacketTemplate {
+  id: string;
+  wave: 1 | 2 | 3;
+  sourceIp: string;
+  destPort: number;
+  protocol: 'TCP' | 'UDP';
+  serviceName: string;
+  payloadSummary: string;
+  encrypted: boolean;
+  expectedAction: 'web' | 'infra' | 'block';
+  reason: string;
+}
+
+export interface OutageScenario {
+  id: string;
+  title: string;
+  difficulty: 'Intro' | 'Intermediate' | 'Advanced';
+  symptom: string;
+  affectedService: string;
+  initialTopology: {
+    dns: 'nominal' | 'degraded' | 'down';
+    gateway: 'nominal' | 'degraded' | 'down';
+    app: 'nominal' | 'degraded' | 'down';
+    db: 'nominal' | 'degraded' | 'down';
+  };
+  files: Record<string, string>;
+  commandOutputs: Record<string, string>;
+  quickCommands: string[];
+  hints: [string, string, string];
+  fixCommand: string;
+  successMessage: string;
+  rootCauseSummary: string;
+}
+
+export interface CloudScenario {
+  id: string;
+  title: string;
+  difficulty: 'Intermediate' | 'Advanced';
+  clientBrief: string;
+  targetRps: number;
+  maxLatencyMs: number;
+  minAvailability: number;
+  maxMonthlyBudget: number;
+  requiresSecurityWaf: boolean;
+  insight: string;
+}
+
+export interface InterviewDrill {
+  id: string;
+  track: TrackId;
+  level: 'Entry' | 'Mid-Level';
+  prompt: string;
+  context: string;
+  options: {
+    label: string;
+    isStrong: boolean;
+    feedback: string;
+  }[];
+  takeaway: string;
+}

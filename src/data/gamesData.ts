@@ -1,0 +1,358 @@
+import {
+  CloudScenario,
+  LogicGateChallenge,
+  NetworkPacketTemplate,
+  OutageScenario,
+} from '../types';
+
+export const LOGIC_GATE_CHALLENGES: LogicGateChallenge[] = [
+  {
+    id: 'lg-1',
+    title: 'Dual Key Safety Interlock',
+    tierLabel: 'Stage 1 · AND + OR',
+    description:
+      'Power the server node (Output = 1). Both branches entering the final AND gate must equal 1.',
+    gateA: 'AND',
+    gateB: 'OR',
+    invertC: false,
+    hint: 'Gate A (AND) requires both Switch A and Switch B ON. Gate B (OR) needs at least Switch C ON.',
+  },
+  {
+    id: 'lg-2',
+    title: 'Exclusive Redundancy Bus',
+    tierLabel: 'Stage 2 · XOR + Inverted Guard',
+    description:
+      'Gate A is XOR (true only when A and B differ). Switch C passes through a NOT inverter before Gate B (AND).',
+    gateA: 'XOR',
+    gateB: 'AND',
+    invertC: true,
+    hint: 'Make Switch A and Switch B opposite states, and leave Switch C OFF so the NOT gate outputs 1.',
+  },
+  {
+    id: 'lg-3',
+    title: 'Failover Consensus Circuit',
+    tierLabel: 'Stage 3 · OR + Inverted AND',
+    description:
+      'Activate the server using either A or B on the top branch while keeping the safety breaker C disengaged (OFF).',
+    gateA: 'OR',
+    gateB: 'AND',
+    invertC: true,
+    hint: 'Turn ON Switch A or Switch B (or both), and keep Switch C OFF.',
+  },
+];
+
+export const PACKET_TEMPLATES: NetworkPacketTemplate[] = [
+  // Wave 1: Foundations (Ports 443, 53, 23, 3306)
+  {
+    id: 'pkt-1',
+    wave: 1,
+    sourceIp: '198.51.100.14',
+    destPort: 443,
+    protocol: 'TCP',
+    serviceName: 'HTTPS Web Request',
+    payloadSummary: 'GET /dashboard (TLS 1.3 encrypted)',
+    encrypted: true,
+    expectedAction: 'web',
+    reason: 'Port 443 is encrypted HTTPS traffic meant for the Web Application server.',
+  },
+  {
+    id: 'pkt-2',
+    wave: 1,
+    sourceIp: '10.20.4.19',
+    destPort: 53,
+    protocol: 'UDP',
+    serviceName: 'DNS Lookup',
+    payloadSummary: 'Resolve api.internal -> A record',
+    encrypted: false,
+    expectedAction: 'infra',
+    reason: 'Port 53 UDP from an internal host is a legitimate DNS lookup for the Infrastructure zone.',
+  },
+  {
+    id: 'pkt-3',
+    wave: 1,
+    sourceIp: '203.0.113.88',
+    destPort: 23,
+    protocol: 'TCP',
+    serviceName: 'Telnet Remote Shell',
+    payloadSummary: 'Plaintext admin login attempt',
+    encrypted: false,
+    expectedAction: 'block',
+    reason: 'Telnet (Port 23) sends passwords in plaintext and should always be blocked.',
+  },
+  {
+    id: 'pkt-4',
+    wave: 1,
+    sourceIp: '185.220.101.9',
+    destPort: 3306,
+    protocol: 'TCP',
+    serviceName: 'External MySQL Probe',
+    payloadSummary: 'Direct database port scan from public IP',
+    encrypted: false,
+    expectedAction: 'block',
+    reason: 'Never allow public external IPs to connect directly to database Port 3306.',
+  },
+  // Wave 2: Threat Signatures & Internal Admin
+  {
+    id: 'pkt-5',
+    wave: 2,
+    sourceIp: '10.20.1.5',
+    destPort: 22,
+    protocol: 'TCP',
+    serviceName: 'Internal Bastion SSH',
+    payloadSummary: 'Admin SSH via private VPN subnet (Ed25519 key)',
+    encrypted: true,
+    expectedAction: 'infra',
+    reason: 'Port 22 SSH using key auth from the private internal subnet (10.20.x.x) belongs to Infra.',
+  },
+  {
+    id: 'pkt-6',
+    wave: 2,
+    sourceIp: '192.0.2.77',
+    destPort: 443,
+    protocol: 'TCP',
+    serviceName: 'HTTPS + SQLi Payload',
+    payloadSummary: "POST /login user=' OR 1=1;--",
+    encrypted: true,
+    expectedAction: 'block',
+    reason: "Even on Port 443, payloads containing SQL injection (' OR 1=1;--) must be dropped.",
+  },
+  {
+    id: 'pkt-7',
+    wave: 2,
+    sourceIp: '172.16.8.40',
+    destPort: 80,
+    protocol: 'TCP',
+    serviceName: 'Internal Health Check',
+    payloadSummary: 'GET /healthz from internal load balancer',
+    encrypted: false,
+    expectedAction: 'web',
+    reason: 'Internal load balancer health probes on Port 80 route cleanly to the Web App.',
+  },
+  {
+    id: 'pkt-8',
+    wave: 2,
+    sourceIp: '45.155.205.12',
+    destPort: 22,
+    protocol: 'TCP',
+    serviceName: 'Public SSH Brute Force',
+    payloadSummary: 'Root password spray from unknown external IP',
+    encrypted: true,
+    expectedAction: 'block',
+    reason: 'External public SSH attempts bypass the VPN/bastion policy and must be blocked.',
+  },
+  // Wave 3: Advanced Enforcement
+  {
+    id: 'pkt-9',
+    wave: 3,
+    sourceIp: '10.20.9.12',
+    destPort: 5432,
+    protocol: 'TCP',
+    serviceName: 'App-to-Postgres Query',
+    payloadSummary: 'TLS internal app query to PostgreSQL',
+    encrypted: true,
+    expectedAction: 'infra',
+    reason: 'Private subnet (10.20.x.x) encrypted traffic to Port 5432 is valid internal DB traffic.',
+  },
+  {
+    id: 'pkt-10',
+    wave: 3,
+    sourceIp: '198.51.100.205',
+    destPort: 443,
+    protocol: 'TCP',
+    serviceName: 'Customer Checkout API',
+    payloadSummary: 'POST /api/v1/orders (valid JWT + TLS)',
+    encrypted: true,
+    expectedAction: 'web',
+    reason: 'Valid encrypted customer API traffic on Port 443 goes to the Web App.',
+  },
+  {
+    id: 'pkt-11',
+    wave: 3,
+    sourceIp: '91.132.147.6',
+    destPort: 445,
+    protocol: 'TCP',
+    serviceName: 'External SMB File Share',
+    payloadSummary: 'Lateral SMBv1 exploit probe from internet',
+    encrypted: false,
+    expectedAction: 'block',
+    reason: 'SMB Port 445 should never be reachable from the public internet.',
+  },
+  {
+    id: 'pkt-12',
+    wave: 3,
+    sourceIp: '203.0.113.44',
+    destPort: 80,
+    protocol: 'TCP',
+    serviceName: 'Unencrypted Public Login',
+    payloadSummary: 'POST /admin/login plaintext password over HTTP',
+    encrypted: false,
+    expectedAction: 'block',
+    reason: 'Sensitive admin logins over unencrypted Port 80 HTTP violate transport security policy.',
+  },
+];
+
+export const OUTAGE_SCENARIOS: OutageScenario[] = [
+  {
+    id: 'outage-1',
+    title: 'Incident #101: 502 Bad Gateway on Checkout',
+    difficulty: 'Intro',
+    symptom: 'Customers report "502 Bad Gateway" when loading the storefront. DNS and the gateway look reachable.',
+    affectedService: 'checkout-api',
+    initialTopology: {
+      dns: 'nominal',
+      gateway: 'nominal',
+      app: 'down',
+      db: 'nominal',
+    },
+    files: {
+      '/var/log/nginx/error.log':
+        '[error] upstream connect() failed (111: Connection refused) while connecting to upstream 127.0.0.1:8080\n[error] no live upstreams while connecting to upstream checkout-api',
+    },
+    commandOutputs: {
+      ls: 'README.txt  /var/log/nginx/error.log  /etc/nginx/site.conf',
+      'cat README.txt':
+        'Runbook: Check /var/log/nginx/error.log and service status for checkout-api.',
+      'cat /var/log/nginx/error.log':
+        '[error] upstream connect() failed (111: Connection refused) while connecting to upstream 127.0.0.1:8080\n[error] no live upstreams while connecting to upstream checkout-api',
+      'systemctl status checkout-api':
+        '● checkout-api.service - Checkout Microservice\n   Loaded: loaded\n   Active: failed (Result: exit-code) since 06:12:04 UTC\n   Hint: Run "systemctl restart checkout-api" to recover.',
+      'ss -tulpn':
+        'LISTEN 0 128 0.0.0.0:443  nginx\nLISTEN 0 128 127.0.0.1:5432 postgres\n(Note: port 8080 is NOT listening)',
+    },
+    quickCommands: [
+      'cat /var/log/nginx/error.log',
+      'ss -tulpn',
+      'systemctl status checkout-api',
+      'systemctl restart checkout-api',
+    ],
+    hints: [
+      'Read the web proxy error log using: cat /var/log/nginx/error.log',
+      'Check which ports are listening with ss -tulpn or inspect systemctl status checkout-api.',
+      'Bring the service back online with: systemctl restart checkout-api',
+    ],
+    fixCommand: 'systemctl restart checkout-api',
+    successMessage:
+      'checkout-api.service restarted and bound to port 8080. HTTP 200 OK traffic restored!',
+    rootCauseSummary:
+      'The reverse proxy (Nginx) was healthy, but the upstream checkout-api process had crashed and stopped listening on port 8080.',
+  },
+  {
+    id: 'outage-2',
+    title: 'Incident #204: Database Rejecting New Writes',
+    difficulty: 'Intermediate',
+    symptom: 'Users can read profiles, but saving any new order fails with "Could not write temp block".',
+    affectedService: 'postgres-storage',
+    initialTopology: {
+      dns: 'nominal',
+      gateway: 'nominal',
+      app: 'degraded',
+      db: 'down',
+    },
+    files: {
+      '/var/log/postgres.log':
+        'PANIC: could not write to file "pg_wal/000000010000000A": No space left on device',
+    },
+    commandOutputs: {
+      ls: '/var/log/postgres.log  /var/backups/old-dump.tar.gz',
+      'cat /var/log/postgres.log':
+        'PANIC: could not write to file "pg_wal/000000010000000A": No space left on device',
+      'df -h':
+        'Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p1   50G   50G    0G 100% /var/lib/postgresql\n/dev/nvme0n1p2  100G   24G   76G  24% /',
+      'ls -lh /var/backups':
+        '-rw-r--r-- 1 root root 18G Nov 10 /var/backups/old-dump.tar.gz',
+      'ps aux':
+        'postgres  1102  1.2  4.5  postgres: writer process (waiting for disk)',
+    },
+    quickCommands: [
+      'cat /var/log/postgres.log',
+      'df -h',
+      'ls -lh /var/backups',
+      'rm /var/backups/old-dump.tar.gz',
+    ],
+    hints: [
+      'Inspect the database log: cat /var/log/postgres.log',
+      'Verify filesystem capacity with: df -h and inspect /var/backups.',
+      'Free up 18GB immediately by removing the stale archive: rm /var/backups/old-dump.tar.gz',
+    ],
+    fixCommand: 'rm /var/backups/old-dump.tar.gz',
+    successMessage:
+      '18GB reclaimed on /dev/nvme0n1p1 (usage dropped from 100% to 64%). Postgres WAL writes resumed.',
+    rootCauseSummary:
+      'An 18GB stale backup archive filled the database volume to 100%, blocking write-ahead log (WAL) commits.',
+  },
+  {
+    id: 'outage-3',
+    title: 'Incident #309: Auth API Spiking at 99% CPU',
+    difficulty: 'Advanced',
+    symptom: 'Login requests take 14 seconds or time out. Network and disk look normal, but compute is pegged.',
+    affectedService: 'auth-worker',
+    initialTopology: {
+      dns: 'nominal',
+      gateway: 'degraded',
+      app: 'down',
+      db: 'nominal',
+    },
+    files: {
+      '/var/log/auth.log':
+        'WARN: Event loop blocked by runaway report-exporter (PID 4812)',
+    },
+    commandOutputs: {
+      ls: '/var/log/auth.log',
+      'cat /var/log/auth.log':
+        'WARN: Event loop blocked by runaway report-exporter (PID 4812)',
+      'df -h':
+        'Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p1   80G   21G   59G  26% /',
+      'ps aux':
+        'USER       PID %CPU %MEM COMMAND\nwww-data  1024  3.1  2.0 node /srv/auth-server.js\nroot      4812 99.4 42.0 python3 /tmp/runaway-export.py',
+      'dig auth.internal':
+        'auth.internal. 60 IN A 10.24.0.12',
+    },
+    quickCommands: [
+      'ps aux',
+      'cat /var/log/auth.log',
+      'df -h',
+      'kill -9 4812',
+    ],
+    hints: [
+      'Check active CPU consumers using: ps aux',
+      'Notice PID 4812 (/tmp/runaway-export.py) is consuming 99.4% CPU and starving auth-server.',
+      'Terminate the runaway process with: kill -9 4812',
+    ],
+    fixCommand: 'kill -9 4812',
+    successMessage:
+      'PID 4812 terminated. Host CPU dropped from 99.8% to 6.4%, and login latency normalized to 38ms.',
+    rootCauseSummary:
+      'A runaway background export script consumed 99.4% CPU on the auth node, starving legitimate login requests.',
+  },
+];
+
+export const CLOUD_SCENARIOS: CloudScenario[] = [
+  {
+    id: 'cloud-1',
+    title: 'Regional SaaS Launch',
+    difficulty: 'Intermediate',
+    clientBrief:
+      'A growing B2B HR portal expects 12,000 req/s during Monday morning payroll, needs sub-60ms response times, 99.95% uptime, and a strict $1,450/mo budget.',
+    targetRps: 12000,
+    maxLatencyMs: 60,
+    minAvailability: 99.95,
+    maxMonthlyBudget: 1450,
+    requiresSecurityWaf: true,
+    insight:
+      'Pairing an Edge CDN + Redis Cache eliminates most database round-trips, letting you meet strict latency and budget targets without oversizing compute.',
+  },
+  {
+    id: 'cloud-2',
+    title: 'Black Friday Flash Sale',
+    difficulty: 'Advanced',
+    clientBrief:
+      'An e-commerce brand anticipates 45,000 req/s spikes with aggressive bot scraping. Must maintain latency ≤ 40ms, uptime ≥ 99.99%, and spend ≤ $2,500/mo.',
+    targetRps: 45000,
+    maxLatencyMs: 40,
+    minAvailability: 99.99,
+    maxMonthlyBudget: 2500,
+    requiresSecurityWaf: true,
+    insight:
+      'To hit 99.99% availability at 45k req/s, you need edge protection (WAF + CDN), Multi-AZ Load Balancing, sufficient Compute replicas, Redis Caching, AND a Database Read Replica.',
+  },
+];

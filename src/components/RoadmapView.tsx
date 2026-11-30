@@ -1,0 +1,371 @@
+import {useState} from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Gamepad2,
+  RotateCcw,
+} from 'lucide-react';
+import {CURRICULUM_MODULES} from '../data/curriculum';
+import {AppView, CurriculumModule, GameId, TierNumber, TrackId, UserProgress} from '../types';
+import {sound} from '../utils/sound';
+import {getGameLabel, getTrackLabel} from '../utils/storage';
+
+interface RoadmapViewProps {
+  progress: UserProgress;
+  onCompleteModule: (moduleId: string) => void;
+  onNavigate: (view: AppView, gameId?: GameId) => void;
+}
+
+const TIER_FILTERS: {value: 'all' | TierNumber; label: string}[] = [
+  {value: 'all', label: 'All Tiers'},
+  {value: 1, label: 'Tier 1 · Intro'},
+  {value: 2, label: 'Tier 2 · Core'},
+  {value: 3, label: 'Tier 3 · Specialty'},
+  {value: 4, label: 'Tier 4 · Advanced'},
+];
+
+const TRACK_FILTERS: {value: 'all' | TrackId; label: string}[] = [
+  {value: 'all', label: 'All Tracks'},
+  {value: 'support', label: 'Support & SysAdmin'},
+  {value: 'cloud', label: 'Cloud & DevOps'},
+  {value: 'security', label: 'Cybersecurity'},
+  {value: 'data', label: 'Data'},
+  {value: 'engineering', label: 'Engineering'},
+];
+
+export function RoadmapView({
+  progress,
+  onCompleteModule,
+  onNavigate,
+}: RoadmapViewProps) {
+  const [tierFilter, setTierFilter] = useState<'all' | TierNumber>('all');
+  const [trackFilter, setTrackFilter] = useState<'all' | TrackId>('all');
+  const [selectedModuleId, setSelectedModuleId] = useState<string>(
+    CURRICULUM_MODULES[0].id
+  );
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [answerFeedback, setAnswerFeedback] = useState<
+    'idle' | 'correct' | 'incorrect'
+  >('idle');
+
+  const filteredModules = CURRICULUM_MODULES.filter((mod) => {
+    const matchesTier = tierFilter === 'all' || mod.tier === tierFilter;
+    const matchesTrack =
+      trackFilter === 'all' || mod.track === 'all' || mod.track === trackFilter;
+    return matchesTier && matchesTrack;
+  });
+
+  const activeModule: CurriculumModule =
+    filteredModules.find((m) => m.id === selectedModuleId) ??
+    filteredModules[0] ??
+    CURRICULUM_MODULES[0];
+
+  const isCompleted = progress.completedModuleIds.includes(activeModule.id);
+  const completionPct = Math.round(
+    (progress.completedModuleIds.length / CURRICULUM_MODULES.length) * 100
+  );
+
+  const handleSelectModule = (id: string) => {
+    sound.click();
+    setSelectedModuleId(id);
+    setSelectedAnswer(null);
+    setAnswerFeedback('idle');
+  };
+
+  const handleCheckAnswer = () => {
+    if (selectedAnswer === null) return;
+    if (selectedAnswer === activeModule.check.correctIndex) {
+      sound.success();
+      setAnswerFeedback('correct');
+      onCompleteModule(activeModule.id);
+    } else {
+      sound.error();
+      setAnswerFeedback('incorrect');
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Header & Progress Bar */}
+      <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium text-sky-700 mb-1">
+              Structured Curriculum · Introduction to Production Systems
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
+              4-Tier IT Skill Roadmap
+            </h1>
+            <p className="text-sm text-slate-600 mt-1">
+              Progress from fundamental bits and operating systems to real-world cloud architecture. Complete each check to earn mastery XP.
+            </p>
+          </div>
+          <div className="lg:w-72 shrink-0 bg-slate-50 border border-slate-200 rounded-lg p-4">
+            <div className="flex items-center justify-between text-xs font-medium text-slate-700 mb-2">
+              <span>Roadmap Completion</span>
+              <span className="tabular-nums font-mono">
+                {progress.completedModuleIds.length}/{CURRICULUM_MODULES.length} ({completionPct}%)
+              </span>
+            </div>
+            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-sky-600 transition-transform duration-300 origin-left"
+                style={{width: `${completionPct}%`}}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Interactive Segmented Filters */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            {TIER_FILTERS.map((tf) => (
+              <button
+                key={String(tf.value)}
+                type="button"
+                onClick={() => {
+                  sound.click();
+                  setTierFilter(tf.value);
+                  setSelectedAnswer(null);
+                  setAnswerFeedback('idle');
+                }}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  tierFilter === tf.value
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {tf.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            {TRACK_FILTERS.map((tr) => (
+              <button
+                key={tr.value}
+                type="button"
+                onClick={() => {
+                  sound.click();
+                  setTrackFilter(tr.value);
+                  setSelectedAnswer(null);
+                  setAnswerFeedback('idle');
+                }}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  trackFilter === tr.value
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {tr.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Two-Zone Sandbox Layout: Lesson List + Interactive Concept Workspace */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left List */}
+        <div className="lg:col-span-5 space-y-2.5">
+          {filteredModules.map((mod, index) => {
+            const done = progress.completedModuleIds.includes(mod.id);
+            const active = activeModule.id === mod.id;
+            return (
+              <button
+                key={mod.id}
+                type="button"
+                onClick={() => handleSelectModule(mod.id)}
+                className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-white border-sky-600 shadow-sm'
+                    : 'bg-white border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1">
+                  <span>
+                    {String(index + 1).padStart(2, '0')}. {mod.tierLabel} ·{' '}
+                    {mod.track === 'all'
+                      ? 'Core Foundation'
+                      : getTrackLabel(mod.track)}
+                  </span>
+                  <span className="tabular-nums shrink-0">
+                    {done ? 'Completed' : `${mod.durationMinutes} min`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    {mod.title}
+                  </h3>
+                  {done && (
+                    <CheckCircle2
+                      className="w-4 h-4 text-emerald-600 shrink-0"
+                      aria-label="Completed"
+                    />
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right Interactive Lesson Deck */}
+        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
+            <div>
+              <p className="text-xs text-slate-500">
+                {activeModule.tierLabel} · {activeModule.durationMinutes} min ·{' '}
+                {activeModule.track === 'all'
+                  ? 'Required for all tracks'
+                  : getTrackLabel(activeModule.track)}
+              </p>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                {activeModule.title}
+              </h2>
+            </div>
+            {isCompleted && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                Mastered (+100 XP)
+              </span>
+            )}
+          </div>
+
+          <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+            {activeModule.summary}
+          </p>
+
+          {/* Mental Model Callout */}
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1.5">
+            <p className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+              <BookOpen className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+              Everyday Mental Model
+            </p>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              {activeModule.mentalModel}
+            </p>
+          </div>
+
+          {/* Key Concepts */}
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-slate-700">
+              What You Will Be Able to Explain
+            </p>
+            <ul className="space-y-1.5 text-sm text-slate-700">
+              {activeModule.keyConcepts.map((concept) => (
+                <li key={concept} className="flex items-start gap-2">
+                  <span className="text-sky-600 font-bold" aria-hidden="true">
+                    —
+                  </span>
+                  <span>{concept}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Technical Reference Snippet */}
+          <div className="bg-slate-900 text-slate-100 rounded-lg p-4 space-y-2">
+            <p className="text-xs text-slate-400">{activeModule.handsOnSnippet.label}</p>
+            <pre className="text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed text-sky-200">
+              {activeModule.handsOnSnippet.code}
+            </pre>
+          </div>
+
+          {/* Interactive Concept Check */}
+          <div className="border-t border-slate-200 pt-6 space-y-4">
+            <p className="text-xs font-semibold text-sky-700">
+              Concept Mastery Check
+            </p>
+            <p className="text-sm font-semibold text-slate-900">
+              {activeModule.check.question}
+            </p>
+
+            <div className="space-y-2">
+              {activeModule.check.options.map((opt, idx) => {
+                const selected = selectedAnswer === idx;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => {
+                      sound.click();
+                      setSelectedAnswer(idx);
+                      setAnswerFeedback('idle');
+                    }}
+                    className={`w-full text-left px-4 py-3 text-sm rounded-lg border transition-colors cursor-pointer ${
+                      selected
+                        ? 'bg-sky-50 border-sky-600 text-slate-900 font-medium'
+                        : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+
+            {answerFeedback === 'correct' && (
+              <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-900">
+                <p className="font-semibold">Correct — Module Mastered</p>
+                <p className="text-emerald-800 mt-0.5">
+                  {activeModule.check.explanation}
+                </p>
+              </div>
+            )}
+
+            {answerFeedback === 'incorrect' && (
+              <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-900">
+                <p className="font-semibold">Not quite — Review the mental model above</p>
+                <p className="text-amber-800 mt-0.5">
+                  Check the code snippet and try another option.
+                </p>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCheckAnswer}
+                  disabled={selectedAnswer === null}
+                  className="px-4 py-2 bg-sky-600 hover:bg-sky-700 disabled:bg-slate-200 disabled:text-slate-500 text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  Check Answer
+                </button>
+                {answerFeedback !== 'idle' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedAnswer(null);
+                      setAnswerFeedback('idle');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    Reset
+                  </button>
+                )}
+              </div>
+
+              {activeModule.linkedGame && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.click();
+                    onNavigate('arcade', activeModule.linkedGame);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Gamepad2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  Practice in {getGameLabel(activeModule.linkedGame)}
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,11 +1,28 @@
-<div align="center">
+# Switchboard IT — Career-to-IT Learning & Game Studio
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+An interactive prototype built to help career switchers transition from any non-technical background into IT—from foundational hardware and networking concepts to advanced Linux troubleshooting and cloud architecture.
 
-  <h1>Built with AI Studio</h2>
+## Managing Content via GitHub
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+All curriculum content, career mappings, and game levels are separated into strictly typed data files so you can add modules, adjust difficulty, or collaborate via GitHub pull requests without touching UI logic:
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- `src/data/careerTracks.ts` — Prior-career bridges (`PRIOR_BACKGROUNDS`), 5 target IT tracks (`CAREER_TRACKS`), and interview drills (`INTERVIEW_DRILLS`).
+- `src/data/curriculum.ts` — 4-tier progressive modules (`CURRICULUM_MODULES`) with mental models, command snippets, concept checks, and linked games.
+- `src/data/gamesData.ts` — Levels and scenarios for the 4 playable IT games:
+  1. **Binary & Logic Circuit** (`LOGIC_GATE_CHALLENGES`)
+  2. **Packet Router** (`PACKET_TEMPLATES`)
+  3. **Outage Responder** (`OUTAGE_SCENARIOS`)
+  4. **Cloud Architect Sprint** (`CLOUD_SCENARIOS`)
 
-</div>
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+## Build
+
+```bash
+npm run build
+```

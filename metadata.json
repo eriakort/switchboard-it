@@ -1,0 +1,6 @@
+{
+  "name": "Switchboard IT",
+  "description": "Interactive IT career-transition studio with a 4-tier skill roadmap, career-bridge matcher, and subject-based technical games.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
