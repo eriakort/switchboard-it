@@ -9,26 +9,16 @@ import {
 } from 'lucide-react';
 import {CLOUD_SCENARIOS} from '../../data/gamesData';
 import {sound} from '../../utils/sound';
+import {
+  checkStack,
+  computeStackMetrics,
+  DEFAULT_STACK,
+  MAX_COMPUTE_NODES,
+  MIN_COMPUTE_NODES,
+  StackConfig,
+} from '../../utils/gameLogic';
 
 type GameState = 'TITLE_MENU' | 'PLAYING' | 'ROUND_SUMMARY';
-
-interface StackConfig {
-  waf: boolean;
-  cdn: boolean;
-  multiAzLb: boolean;
-  computeNodes: number; // 1 to 6
-  redisCache: boolean;
-  readReplica: boolean;
-}
-
-const DEFAULT_STACK: StackConfig = {
-  waf: false,
-  cdn: false,
-  multiAzLb: false,
-  computeNodes: 1,
-  redisCache: false,
-  readReplica: false,
-};
 
 interface CloudArchitectGameProps {
   bestScore: number;
@@ -47,51 +37,16 @@ export function CloudArchitectGame({
   const [loadTested, setLoadTested] = useState(false);
   const [testPassed, setTestPassed] = useState(false);
   const [score, setScore] = useState(0);
+  // Points are awarded once per contract. Without this, clicking "Run Load
+  // Test" again (or tweaking and re-running) kept adding 350+ points.
+  const [scenarioScored, setScenarioScored] = useState(false);
 
   const scenario = CLOUD_SCENARIOS[scenarioIdx] ?? CLOUD_SCENARIOS[0];
 
-  // Deterministic live engineering math
-  const monthlyCost =
-    180 + // Base Primary DB + Core VPC
-    (stack.waf ? 140 : 0) +
-    (stack.cdn ? 160 : 0) +
-    (stack.multiAzLb ? 220 : 0) +
-    stack.computeNodes * 190 +
-    (stack.redisCache ? 260 : 0) +
-    (stack.readReplica ? 310 : 0);
-
-  const rpsCapacity =
-    Math.round(
-      stack.computeNodes *
-        4800 *
-        (stack.cdn ? 1.55 : 1) *
-        (stack.redisCache ? 1.65 : 1) *
-        (stack.readReplica ? 1.25 : 1)
-    );
-
-  const latencyMs = Math.max(
-    18,
-    Math.round(
-      115 -
-        (stack.cdn ? 34 : 0) -
-        (stack.redisCache ? 36 : 0) -
-        (stack.readReplica ? 14 : 0) -
-        Math.min(18, stack.computeNodes * 3)
-    )
-  );
-
-  let availability = 99.1;
-  if (stack.multiAzLb) availability += 0.55;
-  if (stack.computeNodes >= 2) availability += 0.2;
-  if (stack.readReplica) availability += 0.1;
-  if (stack.waf) availability += 0.04;
-  availability = Math.min(99.99, Number(availability.toFixed(2)));
-
-  const meetsRps = rpsCapacity >= scenario.targetRps;
-  const meetsLatency = latencyMs <= scenario.maxLatencyMs;
-  const meetsUptime = availability >= scenario.minAvailability;
-  const meetsBudget = monthlyCost <= scenario.maxMonthlyBudget;
-  const meetsSecurity = !scenario.requiresSecurityWaf || stack.waf;
+  const {monthlyCost, rpsCapacity, latencyMs, availability} =
+    computeStackMetrics(stack);
+  const {meetsRps, meetsLatency, meetsUptime, meetsBudget, meetsSecurity, passedAll} =
+    checkStack({monthlyCost, rpsCapacity, latencyMs, availability}, stack, scenario);
 
   const startGame = () => {
     sound.click();
@@ -99,18 +54,19 @@ export function CloudArchitectGame({
     setStack(DEFAULT_STACK);
     setLoadTested(false);
     setTestPassed(false);
+    setScenarioScored(false);
     setScore(0);
     setGameState('PLAYING');
   };
 
   const runLoadTest = () => {
     setLoadTested(true);
-    const passedAll =
-      meetsRps && meetsLatency && meetsUptime && meetsBudget && meetsSecurity;
     setTestPassed(passedAll);
 
     if (passedAll) {
       sound.success();
+      if (scenarioScored) return;
+      setScenarioScored(true);
       const budgetHeadroomBonus = Math.max(
         0,
         Math.round((scenario.maxMonthlyBudget - monthlyCost) * 0.4)
@@ -128,6 +84,7 @@ export function CloudArchitectGame({
       setStack(DEFAULT_STACK);
       setLoadTested(false);
       setTestPassed(false);
+      setScenarioScored(false);
     } else {
       sound.victory();
       setGameState('ROUND_SUMMARY');
@@ -447,8 +404,8 @@ export function CloudArchitectGame({
                 <input
                   id="compute-nodes-slider"
                   type="range"
-                  min={1}
-                  max={6}
+                  min={MIN_COMPUTE_NODES}
+                  max={MAX_COMPUTE_NODES}
                   value={stack.computeNodes}
                   onChange={(e) => {
                     sound.click();

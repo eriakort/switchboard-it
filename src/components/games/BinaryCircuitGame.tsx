@@ -3,6 +3,7 @@ import {motion} from 'motion/react';
 import {ArrowLeft, CheckCircle2, Cpu, Play, RotateCcw, Zap} from 'lucide-react';
 import {LOGIC_GATE_CHALLENGES} from '../../data/gamesData';
 import {sound} from '../../utils/sound';
+import {evaluateCircuit} from '../../utils/gameLogic';
 
 type GameState = 'TITLE_MENU' | 'PLAYING' | 'ROUND_SUMMARY';
 
@@ -13,7 +14,7 @@ interface ByteRound {
   label: string;
 }
 
-const BYTE_ROUNDS: ByteRound[] = [
+export const BYTE_ROUNDS: ByteRound[] = [
   {mode: 'byte', targetValue: 13, label: 'Build Decimal 13 (Basic Binary)'},
   {mode: 'byte', targetValue: 42, label: 'Build Decimal 42 (Network Flag)'},
   {mode: 'byte', targetValue: 65, asciiChar: 'A', label: 'Encode ASCII "A" (Decimal 65)'},
@@ -75,15 +76,11 @@ export function BinaryCircuitGame({
   );
 
   // Evaluate live Logic Gate values
-  const evalGate = (type: 'AND' | 'OR' | 'XOR', x: boolean, y: boolean) => {
-    if (type === 'AND') return x && y;
-    if (type === 'OR') return x || y;
-    return x !== y;
-  };
-
-  const gateAOut = evalGate(currentGate.gateA, switchA, switchB);
-  const cSignal = currentGate.invertC ? !switchC : switchC;
-  const gateBOut = evalGate(currentGate.gateB, gateAOut, cSignal);
+  const {
+    gateAOut,
+    cSignal,
+    output: gateBOut,
+  } = evaluateCircuit(currentGate, switchA, switchB, switchC);
 
   const startGame = () => {
     sound.click();
