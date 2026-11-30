@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {motion} from 'motion/react';
 import {ArrowLeft, CheckCircle2, Cpu, Play, RotateCcw, Zap} from 'lucide-react';
 import {LOGIC_GATE_CHALLENGES} from '../../data/gamesData';
 import {sound} from '../../utils/sound';
@@ -451,6 +452,49 @@ export function BinaryCircuitGame({
                   stroke={gateBOut ? '#10b981' : '#475569'}
                   strokeWidth="4"
                 />
+
+                {/* Animated Voltage Pulses on Energized Paths */}
+                {switchA && (
+                  <motion.circle
+                    r="4"
+                    fill="#38bdf8"
+                    animate={{cx: [20, 150, 180], cy: [45, 65, 65]}}
+                    transition={{duration: 1.0, repeat: Infinity, ease: 'linear'}}
+                  />
+                )}
+                {switchB && (
+                  <motion.circle
+                    r="4"
+                    fill="#38bdf8"
+                    animate={{cx: [20, 150, 180], cy: [105, 85, 85]}}
+                    transition={{duration: 1.0, repeat: Infinity, ease: 'linear'}}
+                  />
+                )}
+                {gateAOut && (
+                  <motion.circle
+                    r="4"
+                    fill="#34d399"
+                    animate={{cx: [260, 320, 340], cy: [75, 110, 110]}}
+                    transition={{duration: 0.9, repeat: Infinity, ease: 'linear'}}
+                  />
+                )}
+                {cSignal && (
+                  <motion.circle
+                    r="4"
+                    fill="#34d399"
+                    animate={{cx: [260, 320, 340], cy: [175, 130, 130]}}
+                    transition={{duration: 0.9, repeat: Infinity, ease: 'linear'}}
+                  />
+                )}
+                {gateBOut && (
+                  <motion.circle
+                    cy={120}
+                    r="4.5"
+                    fill="#10b981"
+                    animate={{cx: [420, 470]}}
+                    transition={{duration: 0.65, repeat: Infinity, ease: 'linear'}}
+                  />
+                )}
 
                 {/* Input Labels */}
                 <text x="10" y="37" fill="#cbd5e1" fontSize="11" fontFamily="monospace">

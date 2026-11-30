@@ -176,7 +176,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       explanation: 'The "8" bit and the "2" bit are turned ON: 8 + 2 = 10.',
     },
     linkedGame: 'binary-circuit',
-    illustrationId: 'hardware-bus',
+    illustrationId: 'binary-bits',
   },
   {
     id: 't1-os-filesystem',
@@ -235,7 +235,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       explanation: 'Port 443 carries TLS-encrypted HTTPS traffic; Port 80 is unencrypted HTTP.',
     },
     linkedGame: 'packet-router',
-    illustrationId: 'click-journey',
+    illustrationId: 'ports-doors',
   },
 
   // TIER 2: CORE PRACTITIONER SKILLS
@@ -273,7 +273,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
         'Connection refused on the upstream port means the backend service is not running or not listening on that port.',
     },
     linkedGame: 'outage-responder',
-    illustrationId: 'troubleshooting-loop',
+    illustrationId: 'cli-logs',
   },
   {
     id: 't2-firewalls-ports',
@@ -455,7 +455,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
         '401 means unauthenticated (who are you?); 403 means authenticated but forbidden (you do not have permission).',
     },
     linkedGame: 'query-merge',
-    illustrationId: 'tls-handshake',
+    illustrationId: 'rest-api-status',
   },
 
   // TIER 4: ADVANCED SYSTEMS & PRODUCTION MASTERY
@@ -493,7 +493,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
         'Tail latency (p95/p99) reveals real user pain that smooth averages conceal.',
     },
     linkedGame: 'cloud-architect',
-    illustrationId: 'cloud-scale',
+    illustrationId: 'observability-pillars',
   },
   {
     id: 't4-architecture-tradeoffs',
@@ -565,6 +565,6 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
         'Isolating analytical scans keeps live user transactions fast and predictable.',
     },
     linkedGame: 'query-merge',
-    illustrationId: 'git-workflow',
+    illustrationId: 'data-pipeline',
   },
 ];

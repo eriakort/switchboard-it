@@ -1,4 +1,5 @@
 import {FormEvent, useState} from 'react';
+import {motion} from 'motion/react';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -149,20 +150,41 @@ export function OutageResponderGame({
     if (status === 'nominal') {
       return {
         border: 'border-emerald-500 bg-emerald-950/60 text-emerald-200',
+        stroke: '#10b981',
+        fill: '#064e3b',
         label: 'NOMINAL',
       };
     }
     if (status === 'degraded') {
       return {
         border: 'border-amber-500 bg-amber-950/60 text-amber-200',
+        stroke: '#f59e0b',
+        fill: '#451a03',
         label: 'DEGRADED',
       };
     }
     return {
       border: 'border-red-500 bg-red-950/70 text-red-200',
+      stroke: '#ef4444',
+      fill: '#450a0a',
       label: 'DOWN',
     };
   };
+
+  // Determine how far traffic travels cleanly before hitting a degraded/down tier
+  const firstBrokenIndex = (
+    [topology.dns, topology.gateway, topology.app, topology.db] as const
+  ).findIndex((st) => st !== 'nominal');
+  const maxReachX =
+    firstBrokenIndex === -1
+      ? 575
+      : firstBrokenIndex === 0
+        ? 95
+        : firstBrokenIndex === 1
+          ? 245
+          : firstBrokenIndex === 2
+            ? 405
+            : 575;
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
@@ -254,27 +276,83 @@ export function OutageResponderGame({
 
             <p className="text-sm text-slate-300">{scenario.symptom}</p>
 
-            {/* 4-Node System Topology Strip */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-              {(
-                [
-                  {key: 'dns', title: '1. DNS Resolver'},
-                  {key: 'gateway', title: '2. Nginx Gateway'},
-                  {key: 'app', title: '3. App Compute'},
-                  {key: 'db', title: '4. Postgres DB'},
-                ] as const
-              ).map((node) => {
-                const st = nodeStyle(topology[node.key]);
-                return (
-                  <div
-                    key={node.key}
-                    className={`rounded-lg border p-3 font-mono ${st.border}`}
-                  >
-                    <p className="text-xs font-semibold text-white">{node.title}</p>
-                    <p className="text-[11px] mt-1">{st.label}</p>
-                  </div>
-                );
-              })}
+            {/* Live Animated Request Flow Topology SVG */}
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+              <svg
+                viewBox="0 0 660 112"
+                className="w-full min-w-[520px] h-auto select-none"
+                role="img"
+                aria-label="Live production topology showing request flow and failing tier"
+              >
+                <line x1="85" y1="56" x2="575" y2="56" stroke="#1e293b" strokeWidth="4" />
+                <line
+                  x1="85"
+                  y1="56"
+                  x2={maxReachX}
+                  y2="56"
+                  stroke={firstBrokenIndex === -1 ? '#10b981' : '#f59e0b'}
+                  strokeWidth="4"
+                />
+                <motion.circle
+                  key={`${scenario.id}-${resolvedCurrent}`}
+                  cy={56}
+                  r="6"
+                  fill={firstBrokenIndex === -1 ? '#10b981' : '#ef4444'}
+                  animate={
+                    firstBrokenIndex === -1
+                      ? {cx: [85, 575]}
+                      : {cx: [85, maxReachX, Math.max(85, maxReachX - 35)]}
+                  }
+                  transition={{duration: 1.5, repeat: Infinity, ease: 'easeInOut'}}
+                />
+
+                {(
+                  [
+                    {key: 'dns', title: '1. DNS', cx: 95},
+                    {key: 'gateway', title: '2. NGINX', cx: 250},
+                    {key: 'app', title: '3. APP API', cx: 410},
+                    {key: 'db', title: '4. POSTGRES', cx: 565},
+                  ] as const
+                ).map((node) => {
+                  const st = nodeStyle(topology[node.key]);
+                  return (
+                    <g key={node.key}>
+                      <rect
+                        x={node.cx - 64}
+                        y="22"
+                        width="128"
+                        height="68"
+                        rx="9"
+                        fill={st.fill}
+                        stroke={st.stroke}
+                        strokeWidth="2"
+                      />
+                      <text
+                        x={node.cx}
+                        y="50"
+                        textAnchor="middle"
+                        fill="#ffffff"
+                        fontSize="11"
+                        fontWeight="bold"
+                        fontFamily="monospace"
+                      >
+                        {node.title}
+                      </text>
+                      <text
+                        x={node.cx}
+                        y="70"
+                        textAnchor="middle"
+                        fill={st.stroke}
+                        fontSize="9.5"
+                        fontWeight="bold"
+                        fontFamily="monospace"
+                      >
+                        {st.label}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
             </div>
           </div>
 

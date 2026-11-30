@@ -10,59 +10,159 @@ interface StartHereViewProps {
   onNavigate: (view: AppView, gameId?: GameId, moduleId?: string) => void;
 }
 
-const PILLARS: {
+type IllustrationStageGroup = 'day1' | 'core' | 'advanced';
+
+interface PillarItem {
   id: IllustrationId;
+  group: IllustrationStageGroup;
   tabLabel: string;
   number: string;
   title: string;
-  summary: string;
   takeaway: string;
-}[] = [
+}
+
+const PILLARS: PillarItem[] = [
   {
     id: 'hardware-bus',
-    tabLabel: '01. Inside a Computer',
+    group: 'day1',
+    tabLabel: '01. Inside a PC',
     number: '01',
     title: 'Hardware: CPU, RAM, Storage & Power',
-    summary:
-      'Every computer—from a $300 laptop to a massive cloud server—relies on the same four physical parts working together.',
     takeaway:
-      'Slow laptops usually run out of RAM (desk space), not SSD storage (the filing cabinet).',
+      'Slow laptops usually run out of RAM (active desk space), not SSD storage (the filing cabinet).',
   },
   {
     id: 'os-layers',
+    group: 'day1',
     tabLabel: '02. Operating Systems',
     number: '02',
     title: 'OS Layers, Files & User Permissions',
-    summary:
-      'Windows, macOS, and Linux sit between your apps and physical hardware—managing memory, folders, and security boundaries.',
     takeaway:
       'Least-privilege accounts protect the core OS from accidental clicks or malware.',
   },
   {
     id: 'click-journey',
+    group: 'day1',
     tabLabel: '03. How a Click Works',
     number: '03',
     title: 'DHCP, Routers & DNS in Action',
-    summary:
-      'Opening a webpage triggers a fast four-step relay: get a local IP, translate the domain name, route out securely, and receive the page.',
     takeaway:
       'If numeric IPs respond but website names fail, DNS is almost always the culprit.',
   },
   {
     id: 'troubleshooting-loop',
-    tabLabel: '04. Troubleshooting Mindset',
+    group: 'day1',
+    tabLabel: '04. Troubleshooting',
     number: '04',
     title: 'The 6-Step Problem-Solving Loop',
-    summary:
-      'IT professionals do not memorize every answer—they isolate scope first, test simple causes before complex ones, and document fixes.',
     takeaway:
       'Always ask: "Does this affect one person or everyone?" and "What changed right before it broke?"',
+  },
+  {
+    id: 'binary-bits',
+    group: 'core',
+    tabLabel: '05. Binary & Text',
+    number: '05',
+    title: '8-Bit Binary & ASCII Encoding',
+    takeaway:
+      'Every letter and number inside software is built from eight 0/1 electrical switches.',
+  },
+  {
+    id: 'ports-doors',
+    group: 'core',
+    tabLabel: '06. IP vs Ports',
+    number: '06',
+    title: 'Building Addresses vs Service Doors',
+    takeaway:
+      'IP addresses locate the server; port numbers (443, 53, 22, 5432) route into the right service.',
+  },
+  {
+    id: 'cli-logs',
+    group: 'core',
+    tabLabel: '07. CLI & Logs',
+    number: '07',
+    title: 'Terminal Log Triage & Service Restarts',
+    takeaway:
+      'Reading proxy error logs and checking listening ports turns vague "502 errors" into a 30-second fix.',
+  },
+  {
+    id: 'firewall-shield',
+    group: 'core',
+    tabLabel: '08. Firewalls',
+    number: '08',
+    title: 'Default-Deny Firewall Inspection',
+    takeaway:
+      'Production firewalls only open required ports (like 443 HTTPS) and drop exposed DB scans.',
+  },
+  {
+    id: 'git-workflow',
+    group: 'core',
+    tabLabel: '09. Git Branches',
+    number: '09',
+    title: 'Safe Version Control & Pull Requests',
+    takeaway:
+      'Branches and Pull Requests keep production main safe while teammates review every change.',
+  },
+  {
+    id: 'tls-handshake',
+    group: 'advanced',
+    tabLabel: '10. TLS & Auth',
+    number: '10',
+    title: 'Encrypted Transport & Role Authorization',
+    takeaway:
+      'TLS proves server identity and encrypts traffic; RBAC enforces what each role may access.',
+  },
+  {
+    id: 'rest-api-status',
+    group: 'advanced',
+    tabLabel: '11. REST APIs',
+    number: '11',
+    title: 'API Contracts & 2xx / 4xx / 5xx Status Codes',
+    takeaway:
+      '401 means prove who you are; 403 means logged in without permission; 503 means backend overload.',
+  },
+  {
+    id: 'cloud-scale',
+    group: 'advanced',
+    tabLabel: '12. Cloud Scaling',
+    number: '12',
+    title: 'Load Balancers & Redis Caching',
+    takeaway:
+      'Caching repetitive reads in RAM cuts database load dramatically during traffic spikes.',
+  },
+  {
+    id: 'observability-pillars',
+    group: 'advanced',
+    tabLabel: '13. Observability',
+    number: '13',
+    title: 'Metrics, Logs & Distributed Request Traces',
+    takeaway:
+      'Metrics trigger the alarm, Logs reveal Container context, and Traces show which hop stalled.',
+  },
+  {
+    id: 'data-pipeline',
+    group: 'advanced',
+    tabLabel: '14. Data Pipelines',
+    number: '14',
+    title: 'Idempotent ETL & Warehouse Isolation',
+    takeaway:
+      'Keep heavy reporting on an isolated warehouse and use idempotent upserts so retries never double-count.',
   },
 ];
 
 export function StartHereView({progress, onNavigate}: StartHereViewProps) {
+  const [stageGroup, setStageGroup] = useState<IllustrationStageGroup>('day1');
   const [activePillar, setActivePillar] = useState<IllustrationId>('hardware-bus');
-  const current = PILLARS.find((p) => p.id === activePillar) ?? PILLARS[0];
+
+  const visiblePillars = PILLARS.filter((p) => p.group === stageGroup);
+  const current = PILLARS.find((p) => p.id === activePillar) ?? visiblePillars[0];
+
+  const handleGroupChange = (group: IllustrationStageGroup) => {
+    sound.click();
+    setStageGroup(group);
+    const firstInGroup = PILLARS.find((p) => p.group === group);
+    if (firstInGroup) setActivePillar(firstInGroup.id);
+  };
 
   const nextModule =
     CURRICULUM_MODULES.find(
@@ -71,25 +171,25 @@ export function StartHereView({progress, onNavigate}: StartHereViewProps) {
 
   return (
     <div className="space-y-10">
-      {/* Intro Banner + Prominent Live Animated Stage */}
+      {/* Intro Banner + Prominent Live Animated Visual Atlas */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-7 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <p className="text-xs font-medium text-sky-700">
-              Start Here · Zero Experience Required
+              Start Here · Visual IT Atlas (Day 1 to Production)
             </p>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight text-balance">
-              What you need to know first when entering IT.
+              Understand how IT works before writing a line of code.
             </h1>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Before touching code or terminal commands, explore how hardware, operating systems, networks, and structured troubleshooting actually fit together using the live animated diagrams.
+              Explore 14 live animated diagrams covering hardware, operating systems, networks, Linux CLI, security, REST APIs, observability, cloud scaling, and data pipelines.
             </p>
           </div>
 
           <div className="space-y-3 pt-4 border-t border-slate-100">
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1">
               <p className="text-xs font-semibold text-slate-800">
-                Active Concept · {current.number}. {current.title}
+                Active Visual · {current.number}. {current.title}
               </p>
               <p className="text-xs text-slate-600 leading-relaxed">
                 {current.takeaway}
@@ -125,8 +225,33 @@ export function StartHereView({progress, onNavigate}: StartHereViewProps) {
 
         {/* Prominent Interactive Animated Illustration Stage */}
         <div className="lg:col-span-7 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1 p-1 bg-slate-200/80 rounded-lg">
+              {(
+                [
+                  {id: 'day1', label: 'Day 1 Basics (4)'},
+                  {id: 'core', label: 'Core Systems (5)'},
+                  {id: 'advanced', label: 'Cloud, APIs & SRE (5)'},
+                ] as const
+              ).map((grp) => (
+                <button
+                  key={grp.id}
+                  type="button"
+                  onClick={() => handleGroupChange(grp.id)}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    stageGroup === grp.id
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-700 hover:text-slate-900'
+                  }`}
+                >
+                  {grp.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-200/70 rounded-lg">
-            {PILLARS.map((pillar) => (
+            {visiblePillars.map((pillar) => (
               <button
                 key={pillar.id}
                 type="button"

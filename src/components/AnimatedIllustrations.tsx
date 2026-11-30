@@ -1277,13 +1277,845 @@ export function CloudScaleAnimation() {
   );
 }
 
+/* 9. BINARY BITS & ASCII DECODER ANIMATION */
+const BIT_VALUES = [128, 64, 32, 16, 8, 4, 2, 1];
+
+export function BinaryBitsAnimation() {
+  const [bits, setBits] = useState<number[]>([0, 1, 0, 0, 0, 0, 0, 1]); // 65 = 'A'
+  const total = bits.reduce((acc, b, i) => acc + b * BIT_VALUES[i], 0);
+  const asciiDisplay =
+    total >= 33 && total <= 126
+      ? `ASCII '${String.fromCharCode(total)}'`
+      : total === 32
+        ? 'ASCII Space'
+        : 'Control / Number';
+
+  const applyPreset = (arr: number[]) => {
+    sound.click();
+    setBits(arr);
+  };
+
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 text-white space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-mono text-sky-400">
+            HOW ELECTRICITY BECOMES NUMBERS &amp; TEXT
+          </p>
+          <h3 className="text-lg font-bold mt-0.5">
+            8-Bit Switchboard: {bits.join('')} = {total} ({asciiDisplay})
+          </h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-800 rounded-lg">
+          <button
+            type="button"
+            onClick={() => applyPreset([0, 1, 0, 0, 0, 0, 0, 1])}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-200 hover:bg-slate-700 cursor-pointer"
+          >
+            Letter &apos;A&apos; (65)
+          </button>
+          <button
+            type="button"
+            onClick={() => applyPreset([0, 1, 0, 0, 1, 0, 0, 1])}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-200 hover:bg-slate-700 cursor-pointer"
+          >
+            Letter &apos;I&apos; (73)
+          </button>
+          <button
+            type="button"
+            onClick={() => applyPreset([0, 0, 0, 0, 1, 0, 1, 0])}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-200 hover:bg-slate-700 cursor-pointer"
+          >
+            Decimal 10
+          </button>
+        </div>
+      </div>
+
+      {/* Interactive Animated Bit Switches + Flowing Voltage Wires */}
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-4">
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+          {bits.map((bit, idx) => {
+            const on = bit === 1;
+            return (
+              <button
+                key={BIT_VALUES[idx]}
+                type="button"
+                onClick={() => {
+                  sound.toggle(!on);
+                  setBits((prev) => prev.map((v, i) => (i === idx ? (v ? 0 : 1) : v)));
+                }}
+                className={`p-2.5 rounded-lg border font-mono text-center transition-colors cursor-pointer ${
+                  on
+                    ? 'bg-sky-600 border-sky-400 text-white'
+                    : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500'
+                }`}
+              >
+                <span className="text-[10px] block opacity-80">{BIT_VALUES[idx]}</span>
+                <span className="text-lg font-bold block">{bit}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <svg
+          viewBox="0 0 640 72"
+          className="w-full h-14"
+          role="img"
+          aria-label="Animated binary signal convergence into decimal and ASCII output"
+        >
+          {bits.map((bit, idx) => {
+            const x = 40 + idx * 80;
+            const on = bit === 1;
+            return (
+              <g key={BIT_VALUES[idx]}>
+                <path
+                  d={`M ${x} 4 L ${x} 32 L 320 32 L 320 64`}
+                  fill="none"
+                  stroke={on ? '#38bdf8' : '#1e293b'}
+                  strokeWidth={on ? '2.5' : '1.5'}
+                />
+                {on && (
+                  <motion.circle
+                    r="4"
+                    fill="#34d399"
+                    animate={{cx: [x, x, 320, 320], cy: [4, 32, 32, 64]}}
+                    transition={{duration: 1.4, repeat: Infinity, ease: 'linear'}}
+                  />
+                )}
+              </g>
+            );
+          })}
+        </svg>
+
+        <div className="bg-slate-900 border border-slate-800 rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums">
+          <span className="text-slate-300">
+            Active Weights:{' '}
+            {bits
+              .map((b, i) => (b ? BIT_VALUES[i] : null))
+              .filter(Boolean)
+              .join(' + ') || '0'}
+          </span>
+          <span className="text-emerald-400 font-bold">
+            Decoded Result: {total} · {asciiDisplay}
+          </span>
+        </div>
+      </div>
+
+      <p className="text-sm text-slate-300 leading-relaxed">
+        Click any bit switch above: only switches turned ON (1) send electrical pulses into the adder, letting 8 tiny switches represent numbers 0–255 and every keyboard character.
+      </p>
+    </div>
+  );
+}
+
+/* 10. IP ADDRESSES & SERVICE PORTS ("BUILDING VS DOORS") ANIMATION */
+const PORT_DOORS = [
+  {
+    port: 443,
+    protocol: 'HTTPS',
+    service: 'Encrypted Web App',
+    color: '#10b981',
+    y: 40,
+    caption: 'Port 443 is the secure front door for websites and APIs—all traffic inside is TLS-encrypted.',
+  },
+  {
+    port: 53,
+    protocol: 'DNS',
+    service: 'Domain Name Lookup',
+    color: '#fbbf24',
+    y: 100,
+    caption: 'Port 53 answers phonebook lookups, converting human website names into numeric IP addresses.',
+  },
+  {
+    port: 22,
+    protocol: 'SSH',
+    service: 'Admin Terminal Access',
+    color: '#38bdf8',
+    y: 160,
+    caption: 'Port 22 opens an encrypted remote command line strictly for authenticated engineers over VPN.',
+  },
+  {
+    port: 5432,
+    protocol: 'POSTGRES',
+    service: 'Internal Database Door',
+    color: '#f87171',
+    y: 220,
+    caption: 'Port 5432 belongs to the database—kept behind private firewalls so public browsers never touch it directly.',
+  },
+] as const;
+
+export function PortsAndSubnetsAnimation() {
+  const [selectedPort, setSelectedPort] = useState<number>(443);
+  const current = PORT_DOORS.find((p) => p.port === selectedPort) ?? PORT_DOORS[0];
+
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 text-white space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-mono text-sky-400">
+            IP ADDRESS (BUILDING) VS PORT NUMBER (SERVICE DOOR)
+          </p>
+          <h3 className="text-lg font-bold mt-0.5">
+            Targeting 93.184.216.34 : Port {current.port} ({current.protocol})
+          </h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-800 rounded-lg">
+          {PORT_DOORS.map((door) => (
+            <button
+              key={door.port}
+              type="button"
+              onClick={() => {
+                sound.click();
+                setSelectedPort(door.port);
+              }}
+              className={`px-3 py-1.5 text-xs font-mono rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                selectedPort === door.port
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              :{door.port} {door.protocol}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <svg
+          viewBox="0 0 640 260"
+          className="w-full min-w-[520px] h-auto"
+          role="img"
+          aria-label="Animated IP address building and numbered service port doors"
+        >
+          {/* Server Building Outer Box */}
+          <rect
+            x="335"
+            y="14"
+            width="285"
+            height="232"
+            rx="12"
+            fill="#0f172a"
+            stroke="#475569"
+            strokeWidth="2"
+          />
+          <text x="477" y="34" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily="monospace">
+            SERVER IP: 93.184.216.34
+          </text>
+
+          {/* Lines to each port door */}
+          {PORT_DOORS.map((door) => {
+            const active = door.port === selectedPort;
+            const doorY = door.y + 18;
+            return (
+              <g key={door.port}>
+                <path
+                  d={`M 145 130 C 235 130 235 ${doorY} 348 ${doorY}`}
+                  fill="none"
+                  stroke={active ? door.color : '#1e293b'}
+                  strokeWidth={active ? '3.5' : '2'}
+                />
+                <rect
+                  x="350"
+                  y={door.y}
+                  width="250"
+                  height="38"
+                  rx="8"
+                  fill={active ? '#1e293b' : '#020617'}
+                  stroke={active ? door.color : '#334155'}
+                  strokeWidth="2"
+                />
+                <text
+                  x="366"
+                  y={door.y + 23}
+                  fill={active ? door.color : '#64748b'}
+                  fontSize="11.5"
+                  fontWeight="bold"
+                  fontFamily="monospace"
+                >
+                  :{door.port} {door.protocol}
+                </text>
+                <text
+                  x="586"
+                  y={door.y + 23}
+                  textAnchor="end"
+                  fill={active ? '#f8fafc' : '#64748b'}
+                  fontSize="10.5"
+                  fontFamily="monospace"
+                >
+                  {door.service}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Animated Packet Traveling to Selected Door */}
+          <motion.circle
+            key={selectedPort}
+            r="7"
+            fill={current.color}
+            animate={{
+              cx: [145, 240, 348],
+              cy: [130, (130 + (current.y + 18)) / 2, current.y + 18],
+            }}
+            transition={{duration: 1.3, repeat: Infinity, ease: 'easeInOut'}}
+          />
+
+          {/* Client Node */}
+          <rect x="20" y="92" width="125" height="76" rx="10" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="2" />
+          <text x="82" y="124" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+            PACKET
+          </text>
+          <text x="82" y="144" textAnchor="middle" fill="#bae6fd" fontSize="9.5" fontFamily="monospace">
+            Dest :{current.port}
+          </text>
+        </svg>
+      </div>
+
+      <p className="text-sm text-slate-300 leading-relaxed">{current.caption}</p>
+    </div>
+  );
+}
+
+/* 11. DATA PIPELINE & IDEMPOTENT SYNC ANIMATION */
+export function DataPipelineAnimation() {
+  const [mode, setMode] = useState<'idempotent' | 'unsafe'>('idempotent');
+  const safe = mode === 'idempotent';
+
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 text-white space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-mono text-sky-400">
+            OLTP CHECKOUT VS OLAP ANALYTICS ISOLATION
+          </p>
+          <h3 className="text-lg font-bold mt-0.5">
+            {safe
+              ? 'Idempotent Pipeline + Isolated Warehouse (Accurate & Fast)'
+              : 'Running Heavy Reports Directly on Live App DB (Risky)'}
+          </h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-800 rounded-lg">
+          <button
+            type="button"
+            onClick={() => {
+              sound.click();
+              setMode('idempotent');
+            }}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              safe ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Idempotent Warehouse
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              sound.click();
+              setMode('unsafe');
+            }}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              !safe ? 'bg-amber-600 text-white' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Direct Live DB Scan
+          </button>
+        </div>
+      </div>
+
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <svg
+          viewBox="0 0 640 190"
+          className="w-full min-w-[520px] h-auto"
+          role="img"
+          aria-label="Animated data pipeline separating live checkout database from analytics warehouse"
+        >
+          <line x1="145" y1="95" x2="500" y2="95" stroke="#334155" strokeWidth="4" />
+
+          <motion.circle
+            key={mode}
+            cy={95}
+            r="6.5"
+            fill={safe ? '#10b981' : '#ef4444'}
+            animate={safe ? {cx: [145, 320, 495]} : {cx: [495, 145]}}
+            transition={{duration: 1.5, repeat: Infinity, ease: 'easeInOut'}}
+          />
+
+          <rect
+            x="20"
+            y="50"
+            width="145"
+            height="90"
+            rx="10"
+            fill="#0f172a"
+            stroke={safe ? '#38bdf8' : '#ef4444'}
+            strokeWidth="2"
+          />
+          <text x="92" y="84" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+            LIVE CHECKOUT DB
+          </text>
+          <text x="92" y="104" textAnchor="middle" fill={safe ? '#7dd3fc' : '#fca5a5'} fontSize="9.5" fontFamily="monospace">
+            {safe ? 'Fast Customer Orders' : 'TABLE LOCKED · SLOW'}
+          </text>
+
+          <rect x="235" y="50" width="170" height="90" rx="10" fill="#0c4a6e" stroke={safe ? '#10b981' : '#f59e0b'} strokeWidth="2" />
+          <text x="320" y="84" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold" fontFamily="monospace">
+            {safe ? 'UPSERT PIPELINE' : 'BYPASSED'}
+          </text>
+          <text x="320" y="104" textAnchor="middle" fill="#bae6fd" fontSize="9.5" fontFamily="monospace">
+            {safe ? 'Deduplicates Retries' : 'Heavy Scan Hits App'}
+          </text>
+
+          <rect x="475" y="50" width="145" height="90" rx="10" fill="#0f172a" stroke={safe ? '#10b981' : '#64748b'} strokeWidth="2" />
+          <text x="547" y="84" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+            {safe ? 'ANALYTICS OLAP' : 'BI DASHBOARD'}
+          </text>
+          <text x="547" y="104" textAnchor="middle" fill={safe ? '#6ee7b7' : '#fca5a5'} fontSize="9.5" fontFamily="monospace">
+            {safe ? 'Exact Daily Totals' : 'Slow + Risky Queries'}
+          </text>
+        </svg>
+      </div>
+
+      <p className="text-sm text-slate-300 leading-relaxed">
+        {safe
+          ? 'Idempotent ON CONFLICT upserts safely overwrite retried batches without duplicating totals, while analytics dashboards read exclusively from the isolated warehouse.'
+          : 'Querying millions of historical rows directly on the live checkout database locks customer writes and slows down purchases.'}
+      </p>
+    </div>
+  );
+}
+
+/* 12. LINUX CLI & 502 UPSTREAM RECOVERY ANIMATION */
+const CLI_STEPS = [
+  {
+    id: 'grep',
+    label: '1. grep error.log',
+    cmd: '$ grep -i "error" /var/log/nginx/error.log',
+    output: 'connect() failed (111: Connection refused) to 127.0.0.1:8080',
+    healthy: false,
+    caption:
+      'Browser spinners only say "502 Error". Reading /var/log/nginx/error.log reveals the exact upstream failure on port 8080.',
+  },
+  {
+    id: 'ports',
+    label: '2. ss -tulpn',
+    cmd: '$ ss -tulpn | grep 8080',
+    output: '(empty output — nothing listening on port 8080)',
+    healthy: false,
+    caption:
+      'Socket inspection confirms the backend API process crashed and stopped listening on port 8080.',
+  },
+  {
+    id: 'restart',
+    label: '3. systemctl restart',
+    cmd: '$ sudo systemctl restart app-api && ss -tulpn | grep 8080',
+    output: 'LISTEN 0 511 127.0.0.1:8080 · Upstream 200 OK',
+    healthy: true,
+    caption:
+      'Restarting the daemon restores port 8080 immediately—Nginx proxies incoming requests cleanly again.',
+  },
+] as const;
+
+export function CliLogsAnimation() {
+  const [stepId, setStepId] = useState<'grep' | 'ports' | 'restart'>('grep');
+  const current = CLI_STEPS.find((s) => s.id === stepId) ?? CLI_STEPS[0];
+
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 text-white space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-mono text-sky-400">
+            COMMAND-LINE TRIAGE · FIXING A 502 BAD GATEWAY
+          </p>
+          <h3 className="text-lg font-bold mt-0.5">
+            {current.healthy
+              ? 'Port 8080 Restored · Proxy Traffic Flowing'
+              : 'Nginx Proxy Up · Backend Port 8080 Unreachable'}
+          </h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-800 rounded-lg">
+          {CLI_STEPS.map((st) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => {
+                sound.click();
+                setStepId(st.id);
+              }}
+              className={`px-2.5 py-1.5 text-xs font-mono rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                stepId === st.id
+                  ? st.healthy
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-sky-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {st.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3 overflow-x-auto">
+        <svg
+          viewBox="0 0 640 165"
+          className="w-full min-w-[520px] h-auto"
+          role="img"
+          aria-label="Animated Linux service triage diagram from Nginx proxy to backend port 8080"
+        >
+          <line x1="150" y1="82" x2="310" y2="82" stroke="#38bdf8" strokeWidth="3.5" />
+          <line
+            x1="390"
+            y1="82"
+            x2="500"
+            y2="82"
+            stroke={current.healthy ? '#10b981' : '#ef4444'}
+            strokeWidth="3.5"
+            strokeDasharray={current.healthy ? undefined : '6 6'}
+          />
+
+          <motion.circle
+            key={stepId}
+            cy={82}
+            r="6.5"
+            fill={current.healthy ? '#10b981' : '#f59e0b'}
+            animate={
+              current.healthy
+                ? {cx: [145, 315, 505], opacity: [0.4, 1, 1]}
+                : {cx: [145, 315, 420, 315], opacity: [0.5, 1, 1, 0.4]}
+            }
+            transition={{duration: 1.5, repeat: Infinity, ease: 'easeInOut'}}
+          />
+
+          <rect x="20" y="42" width="130" height="80" rx="10" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+          <text x="85" y="75" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+            NGINX PROXY
+          </text>
+          <text x="85" y="95" textAnchor="middle" fill="#7dd3fc" fontSize="9.5" fontFamily="monospace">
+            Port :443 Online
+          </text>
+
+          <rect x="255" y="42" width="145" height="80" rx="10" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="2" />
+          <text x="327" y="74" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold" fontFamily="monospace">
+            UPSTREAM LINK
+          </text>
+          <text x="327" y="95" textAnchor="middle" fill={current.healthy ? '#6ee7b7' : '#fca5a5'} fontSize="9.5" fontFamily="monospace">
+            {current.healthy ? '200 OK Routed' : '502 Refused :8080'}
+          </text>
+
+          <rect
+            x="490"
+            y="42"
+            width="130"
+            height="80"
+            rx="10"
+            fill="#0f172a"
+            stroke={current.healthy ? '#10b981' : '#ef4444'}
+            strokeWidth="2"
+          />
+          <text x="555" y="75" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+            APP-API :8080
+          </text>
+          <text x="555" y="95" textAnchor="middle" fill={current.healthy ? '#6ee7b7' : '#fca5a5'} fontSize="9.5" fontFamily="monospace">
+            {current.healthy ? 'ACTIVE · LISTEN' : 'STOPPED · DEAD'}
+          </text>
+        </svg>
+
+        <div className="bg-slate-900 border border-slate-800 rounded-lg p-3 font-mono text-xs space-y-1">
+          <p className="text-sky-300">{current.cmd}</p>
+          <p className={current.healthy ? 'text-emerald-400' : 'text-amber-300'}>
+            {current.output}
+          </p>
+        </div>
+      </div>
+
+      <p className="text-sm text-slate-300 leading-relaxed">{current.caption}</p>
+    </div>
+  );
+}
+
+/* 13. REST API REQUESTS & HTTP STATUS CODES ANIMATION */
+const API_SCENARIOS = [
+  {
+    code: '200',
+    label: '200 OK',
+    endpoint: 'GET /api/orders',
+    color: '#10b981',
+    reachEnd: true,
+    stageLabel: 'Valid Token + Role Match',
+    caption:
+      '200 OK: Client is authenticated and authorized. Backend returns clean JSON data.',
+  },
+  {
+    code: '401',
+    label: '401 Unauth',
+    endpoint: 'GET /api/orders (No Token)',
+    color: '#f59e0b',
+    reachEnd: false,
+    stageLabel: 'Blocked at Identity Gate',
+    caption:
+      '401 Unauthorized: You have not proven who you are yet—login or refresh your token.',
+  },
+  {
+    code: '403',
+    label: '403 Forbidden',
+    endpoint: 'POST /api/billing/refund (User)',
+    color: '#fb923c',
+    reachEnd: false,
+    stageLabel: 'Logged In, Lacks Admin Role',
+    caption:
+      '403 Forbidden: Authentication succeeded, but your user role is not permitted for Admin billing actions.',
+  },
+  {
+    code: '503',
+    label: '503 Unavailable',
+    endpoint: 'GET /api/catalog (Overload)',
+    color: '#ef4444',
+    reachEnd: true,
+    stageLabel: 'Service Pool Saturated',
+    caption:
+      '503 Service Unavailable: Request reached the backend, but servers are restarting or overloaded.',
+  },
+] as const;
+
+export function RestApiStatusAnimation() {
+  const [selectedCode, setSelectedCode] = useState<'200' | '401' | '403' | '503'>('200');
+  const active = API_SCENARIOS.find((s) => s.code === selectedCode) ?? API_SCENARIOS[0];
+
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 text-white space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-mono text-sky-400">
+            REST API CONTRACT · 2XX VS 4XX CLIENT VS 5XX SERVER
+          </p>
+          <h3 className="text-lg font-bold mt-0.5">
+            {active.endpoint} → HTTP {active.code}
+          </h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-800 rounded-lg">
+          {API_SCENARIOS.map((sc) => (
+            <button
+              key={sc.code}
+              type="button"
+              onClick={() => {
+                sound.click();
+                setSelectedCode(sc.code);
+              }}
+              className={`px-2.5 py-1.5 text-xs font-mono rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                selectedCode === sc.code
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {sc.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <svg
+          viewBox="0 0 640 175"
+          className="w-full min-w-[520px] h-auto"
+          role="img"
+          aria-label="Animated REST API request tracing between Frontend Client, Auth Guard, and Backend Service"
+        >
+          <line x1="145" y1="88" x2="500" y2="88" stroke="#334155" strokeWidth="4" />
+
+          <motion.circle
+            key={selectedCode}
+            cy={88}
+            r="7"
+            fill={active.color}
+            animate={
+              active.reachEnd
+                ? {cx: [145, 320, 495, 320, 145]}
+                : {cx: [145, 320, 145]}
+            }
+            transition={{duration: 1.8, repeat: Infinity, ease: 'easeInOut'}}
+          />
+
+          <rect x="20" y="46" width="135" height="84" rx="10" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+          <text x="87" y="78" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+            WEB CLIENT
+          </text>
+          <text x="87" y="98" textAnchor="middle" fill={active.color} fontSize="10" fontWeight="bold" fontFamily="monospace">
+            Receives {active.code}
+          </text>
+
+          <rect
+            x="245"
+            y="46"
+            width="150"
+            height="84"
+            rx="10"
+            fill="#0c4a6e"
+            stroke={active.code === '401' || active.code === '403' ? active.color : '#38bdf8'}
+            strokeWidth="2"
+          />
+          <text x="320" y="78" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+            AUTH / RBAC GATE
+          </text>
+          <text x="320" y="98" textAnchor="middle" fill="#bae6fd" fontSize="9.5" fontFamily="monospace">
+            {active.stageLabel}
+          </text>
+
+          <rect
+            x="485"
+            y="46"
+            width="135"
+            height="84"
+            rx="10"
+            fill="#0f172a"
+            stroke={active.code === '200' ? '#10b981' : active.code === '503' ? '#ef4444' : '#334155'}
+            strokeWidth="2"
+          />
+          <text x="552" y="78" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+            API SERVICE
+          </text>
+          <text x="552" y="98" textAnchor="middle" fill={active.code === '503' ? '#fca5a5' : '#6ee7b7'} fontSize="9.5" fontFamily="monospace">
+            {active.code === '200'
+              ? 'JSON Payload OK'
+              : active.code === '503'
+                ? 'Queue Overloaded'
+                : 'Unreached'}
+          </text>
+        </svg>
+      </div>
+
+      <p className="text-sm text-slate-300 leading-relaxed">{active.caption}</p>
+    </div>
+  );
+}
+
+/* 14. THREE PILLARS OF OBSERVABILITY & SLA ANIMATION */
+const OBS_PILLARS = [
+  {
+    id: 'metrics',
+    label: '1. Metrics (Alarm)',
+    metricHeadline: 'p99 Checkout Latency: 1,920ms (Alert > 500ms)',
+    color: '#ef4444',
+    detail:
+      'Time-series numbers reveal a slowdown for the slowest 1% of shoppers—catching pain that averages hide.',
+  },
+  {
+    id: 'logs',
+    label: '2. Logs (Context)',
+    metricHeadline: 'level=error service=payment msg="DB pool exhausted"',
+    color: '#fbbf24',
+    detail:
+      'Timestamped structured logs explain what happened inside the failing container at that exact second.',
+  },
+  {
+    id: 'traces',
+    label: '3. Traces (Path)',
+    metricHeadline: 'Gateway (12ms) -> API (28ms) -> SQL Lock (1,880ms)',
+    color: '#38bdf8',
+    detail:
+      'Distributed traces pinpoint which downstream dependency consumed 98% of the request duration.',
+  },
+] as const;
+
+export function ObservabilityPillarsAnimation() {
+  const [pillarId, setPillarId] = useState<'metrics' | 'logs' | 'traces'>('metrics');
+  const current = OBS_PILLARS.find((p) => p.id === pillarId) ?? OBS_PILLARS[0];
+
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 text-white space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-mono text-sky-400">
+            THREE PILLARS OF OBSERVABILITY · METRICS, LOGS &amp; TRACES
+          </p>
+          <h3 className="text-lg font-bold mt-0.5">{current.metricHeadline}</h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-800 rounded-lg">
+          {OBS_PILLARS.map((pl) => (
+            <button
+              key={pl.id}
+              type="button"
+              onClick={() => {
+                sound.click();
+                setPillarId(pl.id);
+              }}
+              className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                pillarId === pl.id
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {pl.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <svg
+          viewBox="0 0 640 175"
+          className="w-full min-w-[520px] h-auto"
+          role="img"
+          aria-label="Animated observability pillars waterfall showing metrics, logs, and distributed request traces"
+        >
+          {/* Animated Trace Waterfall Scanline */}
+          <motion.line
+            x1="40"
+            y1="20"
+            x2="40"
+            y2="155"
+            stroke={current.color}
+            strokeWidth="2"
+            strokeDasharray="4 4"
+            animate={{x1: [60, 600], x2: [60, 600]}}
+            transition={{duration: 2.8, repeat: Infinity, ease: 'linear'}}
+          />
+
+          {/* Span 1: API Gateway */}
+          <text x="20" y="48" fill="#cbd5e1" fontSize="10.5" fontFamily="monospace">
+            Gateway (12ms)
+          </text>
+          <rect x="160" y="34" width="60" height="20" rx="5" fill="#10b981" />
+
+          {/* Span 2: Checkout API */}
+          <text x="20" y="92" fill="#cbd5e1" fontSize="10.5" fontFamily="monospace">
+            Checkout API (28ms)
+          </text>
+          <rect x="215" y="78" width="90" height="20" rx="5" fill="#38bdf8" />
+
+          {/* Span 3: DB Pool Wait */}
+          <text x="20" y="136" fill="#fca5a5" fontSize="10.5" fontFamily="monospace" fontWeight="bold">
+            DB Lock Wait (1,880ms)
+          </text>
+          <motion.rect
+            x="300"
+            y="122"
+            height="20"
+            rx="5"
+            fill="#ef4444"
+            animate={{width: [180, 300, 260]}}
+            transition={{duration: 1.8, repeat: Infinity, ease: 'easeInOut'}}
+          />
+        </svg>
+      </div>
+
+      <p className="text-sm text-slate-300 leading-relaxed">{current.detail}</p>
+    </div>
+  );
+}
+
 export function InteractiveIllustrationDeck({id}: {id: IllustrationId}) {
   if (id === 'hardware-bus') return <HardwareBusAnimation />;
   if (id === 'os-layers') return <OsLayersAnimation />;
   if (id === 'click-journey') return <ClickJourneyAnimation />;
   if (id === 'troubleshooting-loop') return <TroubleshootingLoopAnimation />;
+  if (id === 'binary-bits') return <BinaryBitsAnimation />;
+  if (id === 'ports-doors') return <PortsAndSubnetsAnimation />;
+  if (id === 'cli-logs') return <CliLogsAnimation />;
   if (id === 'firewall-shield') return <FirewallShieldAnimation />;
   if (id === 'git-workflow') return <GitWorkflowAnimation />;
   if (id === 'tls-handshake') return <TlsHandshakeAnimation />;
-  return <CloudScaleAnimation />;
+  if (id === 'rest-api-status') return <RestApiStatusAnimation />;
+  if (id === 'cloud-scale') return <CloudScaleAnimation />;
+  if (id === 'observability-pillars') return <ObservabilityPillarsAnimation />;
+  return <DataPipelineAnimation />;
 }

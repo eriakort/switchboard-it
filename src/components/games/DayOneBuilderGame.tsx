@@ -239,8 +239,178 @@ export function DayOneBuilderGame({
             </span>
           </div>
 
-          {/* Interactive Animated Motherboard */}
-          <div className="bg-slate-900 rounded-xl p-6 text-white space-y-6">
+          {/* Interactive Animated Motherboard Schematic + Clickable Slots */}
+          <div className="bg-slate-900 rounded-xl p-5 sm:p-6 text-white space-y-5">
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+              <svg
+                viewBox="0 0 680 185"
+                className="w-full min-w-[540px] h-auto select-none"
+                role="img"
+                aria-label="Interactive motherboard schematic lighting up power and data buses as components install"
+              >
+                {/* Copper Motherboard Traces */}
+                {/* PSU -> CPU Power Rail */}
+                <line
+                  x1="130"
+                  y1="92"
+                  x2="265"
+                  y2="92"
+                  stroke={installedParts.includes('psu') ? '#f59e0b' : '#1e293b'}
+                  strokeWidth="4"
+                />
+                {installedParts.includes('psu') && (
+                  <motion.circle
+                    cy={92}
+                    r="5"
+                    fill="#fbbf24"
+                    animate={{cx: [130, 265]}}
+                    transition={{duration: 1.1, repeat: Infinity, ease: 'linear'}}
+                  />
+                )}
+
+                {/* CPU -> RAM Fast Memory Bus */}
+                <path
+                  d="M 395 72 L 490 46"
+                  fill="none"
+                  stroke={
+                    installedParts.includes('cpu') && installedParts.includes('ram')
+                      ? '#38bdf8'
+                      : '#1e293b'
+                  }
+                  strokeWidth="3.5"
+                />
+                {installedParts.includes('cpu') && installedParts.includes('ram') && (
+                  <motion.circle
+                    r="4.5"
+                    fill="#38bdf8"
+                    animate={{cx: [395, 490, 395], cy: [72, 46, 72]}}
+                    transition={{duration: 1.0, repeat: Infinity, ease: 'easeInOut'}}
+                  />
+                )}
+
+                {/* CPU -> SSD Storage Bus */}
+                <path
+                  d="M 395 112 L 490 138"
+                  fill="none"
+                  stroke={
+                    installedParts.includes('cpu') && installedParts.includes('ssd')
+                      ? '#10b981'
+                      : '#1e293b'
+                  }
+                  strokeWidth="3.5"
+                />
+                {installedParts.includes('cpu') && installedParts.includes('ssd') && (
+                  <motion.circle
+                    r="4.5"
+                    fill="#10b981"
+                    animate={{cx: [490, 395], cy: [138, 112]}}
+                    transition={{duration: 1.4, repeat: Infinity, ease: 'linear'}}
+                  />
+                )}
+
+                {/* CPU -> NIC Network Line */}
+                <line
+                  x1="330"
+                  y1="132"
+                  x2="330"
+                  y2="165"
+                  stroke={
+                    installedParts.includes('cpu') && installedParts.includes('nic')
+                      ? '#38bdf8'
+                      : '#1e293b'
+                  }
+                  strokeWidth="3"
+                />
+
+                {/* PSU Node */}
+                <rect
+                  x="20"
+                  y="56"
+                  width="115"
+                  height="72"
+                  rx="9"
+                  fill={installedParts.includes('psu') ? '#451a03' : '#0f172a'}
+                  stroke={installedParts.includes('psu') ? '#f59e0b' : '#334155'}
+                  strokeWidth="2"
+                />
+                <text x="77" y="88" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+                  PSU POWER
+                </text>
+                <text x="77" y="106" textAnchor="middle" fill={installedParts.includes('psu') ? '#fcd34d' : '#64748b'} fontSize="9.5" fontFamily="monospace">
+                  {installedParts.includes('psu') ? 'DC ONLINE' : 'EMPTY'}
+                </text>
+
+                {/* CPU Socket (Center) */}
+                <rect
+                  x="265"
+                  y="50"
+                  width="130"
+                  height="84"
+                  rx="10"
+                  fill={installedParts.includes('cpu') ? '#0c4a6e' : '#0f172a'}
+                  stroke={installedParts.includes('cpu') ? '#38bdf8' : '#334155'}
+                  strokeWidth="2"
+                />
+                <text x="330" y="86" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="bold" fontFamily="monospace">
+                  CPU BRAIN
+                </text>
+                <text x="330" y="106" textAnchor="middle" fill={installedParts.includes('cpu') ? '#bae6fd' : '#64748b'} fontSize="9.5" fontFamily="monospace">
+                  {installedParts.includes('cpu') ? 'EXECUTING' : 'EMPTY SOCKET'}
+                </text>
+
+                {/* RAM DIMM Slot */}
+                <rect
+                  x="490"
+                  y="16"
+                  width="168"
+                  height="56"
+                  rx="8"
+                  fill={installedParts.includes('ram') ? '#082f49' : '#0f172a'}
+                  stroke={installedParts.includes('ram') ? '#38bdf8' : '#334155'}
+                  strokeWidth="2"
+                />
+                <text x="574" y="42" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold" fontFamily="monospace">
+                  RAM MEMORY
+                </text>
+                <text x="574" y="58" textAnchor="middle" fill={installedParts.includes('ram') ? '#7dd3fc' : '#64748b'} fontSize="9.5" fontFamily="monospace">
+                  {installedParts.includes('ram') ? 'WORKSPACE READY' : 'EMPTY SLOT'}
+                </text>
+
+                {/* SSD Drive Bay */}
+                <rect
+                  x="490"
+                  y="110"
+                  width="168"
+                  height="56"
+                  rx="8"
+                  fill={installedParts.includes('ssd') ? '#064e3b' : '#0f172a'}
+                  stroke={installedParts.includes('ssd') ? '#10b981' : '#334155'}
+                  strokeWidth="2"
+                />
+                <text x="574" y="136" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold" fontFamily="monospace">
+                  SSD STORAGE
+                </text>
+                <text x="574" y="152" textAnchor="middle" fill={installedParts.includes('ssd') ? '#6ee7b7' : '#64748b'} fontSize="9.5" fontFamily="monospace">
+                  {installedParts.includes('ssd') ? 'OS & FILES SAVED' : 'EMPTY BAY'}
+                </text>
+
+                {/* NIC Adapter Indicator */}
+                <rect
+                  x="240"
+                  y="150"
+                  width="180"
+                  height="28"
+                  rx="6"
+                  fill={installedParts.includes('nic') ? '#064e3b' : '#0f172a'}
+                  stroke={installedParts.includes('nic') ? '#10b981' : '#334155'}
+                  strokeWidth="1.5"
+                />
+                <text x="330" y="168" textAnchor="middle" fill={installedParts.includes('nic') ? '#6ee7b7' : '#64748b'} fontSize="10" fontWeight="bold" fontFamily="monospace">
+                  {installedParts.includes('nic') ? 'NIC: WI-FI / ETHERNET READY' : 'NIC CARD SLOT EMPTY'}
+                </text>
+              </svg>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {HARDWARE_SLOTS.map((slot) => {
                 const isInstalled = installedParts.includes(slot.id);
@@ -250,7 +420,7 @@ export function DayOneBuilderGame({
                     type="button"
                     whileTap={{scale: 0.97}}
                     onClick={() => handleInstallPart(slot.id)}
-                    className={`p-4 rounded-xl border text-left transition-colors cursor-pointer min-h-[116px] flex flex-col justify-between ${
+                    className={`p-4 rounded-xl border text-left transition-colors cursor-pointer min-h-[112px] flex flex-col justify-between ${
                       isInstalled
                         ? 'bg-emerald-950/70 border-emerald-500 text-emerald-100'
                         : 'bg-slate-800 border-slate-700 hover:border-sky-400 text-white'
@@ -319,8 +489,100 @@ export function DayOneBuilderGame({
             </span>
           </div>
 
-          {/* Live Animated Pipeline */}
+          {/* Live Animated Request Pipeline SVG */}
           <div className="bg-slate-900 rounded-xl p-5 text-white space-y-4">
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+              <svg
+                viewBox="0 0 660 120"
+                className="w-full min-w-[520px] h-auto select-none"
+                role="img"
+                aria-label="Animated web click journey tracing DHCP, DNS, Router HTTPS, and Server Response"
+              >
+                <line x1="85" y1="60" x2="575" y2="60" stroke="#1e293b" strokeWidth="4" />
+                {sequenceOrder.length > 0 && (
+                  <motion.line
+                    x1="85"
+                    y1="60"
+                    y2="60"
+                    stroke="#10b981"
+                    strokeWidth="4"
+                    animate={{
+                      x2:
+                        sequenceOrder.length === 1
+                          ? 190
+                          : sequenceOrder.length === 2
+                            ? 330
+                            : sequenceOrder.length === 3
+                              ? 470
+                              : 575,
+                    }}
+                    transition={{duration: 0.45, ease: 'easeOut'}}
+                  />
+                )}
+                {sequenceOrder.length > 0 && (
+                  <motion.circle
+                    cy={60}
+                    r="6"
+                    fill="#38bdf8"
+                    animate={{
+                      cx: [
+                        85,
+                        sequenceOrder.length === 1
+                          ? 190
+                          : sequenceOrder.length === 2
+                            ? 330
+                            : sequenceOrder.length === 3
+                              ? 470
+                              : 575,
+                      ],
+                    }}
+                    transition={{duration: 1.4, repeat: Infinity, ease: 'easeInOut'}}
+                  />
+                )}
+
+                {[0, 1, 2, 3].map((slotIdx) => {
+                  const cx = 95 + slotIdx * 155;
+                  const filledId = sequenceOrder[slotIdx];
+                  const filledStep = CLICK_SEQUENCE.find((s) => s.id === filledId);
+                  return (
+                    <g key={slotIdx}>
+                      <rect
+                        x={cx - 65}
+                        y="26"
+                        width="130"
+                        height="68"
+                        rx="9"
+                        fill={filledStep ? '#064e3b' : '#0f172a'}
+                        stroke={filledStep ? '#10b981' : '#334155'}
+                        strokeWidth="2"
+                      />
+                      <text
+                        x={cx}
+                        y="52"
+                        textAnchor="middle"
+                        fill={filledStep ? '#6ee7b7' : '#64748b'}
+                        fontSize="10"
+                        fontFamily="monospace"
+                      >
+                        HOP 0{slotIdx + 1}
+                      </text>
+                      <text
+                        x={cx}
+                        y="72"
+                        textAnchor="middle"
+                        fill={filledStep ? '#ffffff' : '#64748b'}
+                        fontSize="10.5"
+                        fontWeight="bold"
+                        fontFamily="monospace"
+                      >
+                        {filledStep ? filledStep.title.split(' ')[0] : 'Waiting...'}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               {[0, 1, 2, 3].map((slotIdx) => {
                 const filledId = sequenceOrder[slotIdx];
@@ -328,7 +590,7 @@ export function DayOneBuilderGame({
                 return (
                   <div
                     key={slotIdx}
-                    className={`p-4 rounded-xl border font-mono ${
+                    className={`p-3.5 rounded-xl border font-mono ${
                       filledStep
                         ? 'bg-emerald-950/70 border-emerald-500 text-emerald-100'
                         : 'bg-slate-950 border-slate-800 text-slate-500'
@@ -341,14 +603,6 @@ export function DayOneBuilderGame({
                   </div>
                 );
               })}
-            </div>
-
-            <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-sky-400"
-                animate={{width: `${(sequenceOrder.length / 4) * 100}%`}}
-                transition={{duration: 0.35}}
-              />
             </div>
           </div>
 

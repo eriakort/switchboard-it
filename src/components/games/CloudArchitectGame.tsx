@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {motion} from 'motion/react';
 import {
   Activity,
   ArrowLeft,
@@ -289,10 +290,45 @@ export function CloudArchitectGame({
                 aria-label="Interactive cloud architecture topology diagram"
               >
                 {/* Connecting Flow Lines */}
-                <line x1="80" y1="130" x2="155" y2="130" stroke="#38bdf8" strokeWidth="2.5" />
-                <line x1="255" y1="130" x2="315" y2="130" stroke="#38bdf8" strokeWidth="2.5" />
-                <line x1="415" y1="130" x2="475" y2="90" stroke={stack.redisCache ? '#34d399' : '#475569'} strokeWidth="2.5" />
-                <line x1="415" y1="130" x2="475" y2="185" stroke="#38bdf8" strokeWidth="2.5" />
+                <line x1="80" y1="130" x2="155" y2="130" stroke={stack.waf || stack.cdn ? '#38bdf8' : '#475569'} strokeWidth="2.5" />
+                <line x1="255" y1="130" x2="315" y2="130" stroke={stack.multiAzLb ? '#10b981' : '#38bdf8'} strokeWidth="2.5" />
+                <line x1="415" y1="130" x2="475" y2="90" stroke={stack.redisCache ? '#34d399' : '#334155'} strokeWidth="2.5" strokeDasharray={stack.redisCache ? undefined : '5 5'} />
+                <line x1="415" y1="130" x2="475" y2="185" stroke={stack.readReplica ? '#38bdf8' : '#f59e0b'} strokeWidth="2.5" />
+
+                {/* Animated Traffic Pulse: Edge -> Compute */}
+                <motion.circle
+                  cy={130}
+                  r="4.5"
+                  fill={stack.cdn ? '#34d399' : '#38bdf8'}
+                  animate={{cx: [110, 315]}}
+                  transition={{
+                    duration: Math.max(0.55, 1.3 - stack.computeNodes * 0.1),
+                    repeat: Infinity,
+                    ease: 'linear',
+                  }}
+                />
+
+                {/* Animated Traffic Pulse: Compute -> Redis Cache (when enabled) */}
+                {stack.redisCache && (
+                  <motion.circle
+                    r="4.5"
+                    fill="#34d399"
+                    animate={{cx: [415, 475], cy: [130, 86]}}
+                    transition={{duration: 0.75, repeat: Infinity, ease: 'easeOut'}}
+                  />
+                )}
+
+                {/* Animated Traffic Pulse: Compute -> DB */}
+                <motion.circle
+                  r="4.5"
+                  fill={stack.redisCache || stack.readReplica ? '#38bdf8' : '#f59e0b'}
+                  animate={{cx: [415, 475], cy: [130, 182]}}
+                  transition={{
+                    duration: stack.redisCache ? 1.7 : 0.85,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                />
 
                 {/* Edge Node: WAF + CDN */}
                 <rect

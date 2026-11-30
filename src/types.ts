@@ -22,10 +22,16 @@ export type IllustrationId =
   | 'os-layers'
   | 'click-journey'
   | 'troubleshooting-loop'
+  | 'binary-bits'
+  | 'ports-doors'
+  | 'cli-logs'
   | 'firewall-shield'
   | 'git-workflow'
   | 'tls-handshake'
-  | 'cloud-scale';
+  | 'rest-api-status'
+  | 'cloud-scale'
+  | 'observability-pillars'
+  | 'data-pipeline';
 
 export interface PriorBackground {
   id: string;
