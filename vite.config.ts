@@ -6,6 +6,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // GitHub Pages serves this app from /<repo-name>/; the deploy workflow
+    // sets BASE_PATH. Locally and elsewhere it stays at the root.
+    base: process.env.BASE_PATH || '/',
     plugins: [
       react(),
       tailwindcss(),

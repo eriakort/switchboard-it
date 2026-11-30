@@ -47,3 +47,13 @@ GitHub Actions (`.github/workflows/ci.yml`) runs install, type-check, tests and 
 ```bash
 npm run build
 ```
+
+## Deploying (GitHub Pages)
+
+`.github/workflows/deploy-pages.yml` tests, builds and publishes `dist/` to GitHub Pages on every push to `main`. In the repository's **Settings → Pages**, the source must be **GitHub Actions**.
+
+Pages serves the app from `/<repo-name>/`, so the workflow builds with `BASE_PATH` set to that path. To preview the same build locally:
+
+```bash
+BASE_PATH=/switchboard-it/ npm run build
+```
