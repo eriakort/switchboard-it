@@ -21,6 +21,10 @@ afterEach(() => {
   expect(consoleError, 'React logged an error').not.toHaveBeenCalled();
 });
 
+function portfolioTabs() {
+  return within(screen.getByRole('tablist', {name: 'Portfolio projects'}));
+}
+
 function primaryNav() {
   return within(screen.getByRole('navigation', {name: 'Primary Navigation'}));
 }
@@ -108,7 +112,7 @@ describe('real-world labs', () => {
     const cards = screen.getAllByRole('button', {name: /launch game/i});
     fireEvent.click(cards[4]);
     fireEvent.click(screen.getByRole('button', {name: /use it in:/i}));
-    expect(screen.getByRole('tab', {selected: true})).toHaveTextContent(/home lab/i);
+    expect(portfolioTabs().getByRole('tab', {selected: true})).toHaveTextContent(/home lab/i);
   });
 });
 
@@ -120,7 +124,7 @@ describe('portfolio projects', () => {
   it('offers starter, core and stretch projects for the selected track', () => {
     render(<App />);
     openGuide();
-    const tabs = screen.getAllByRole('tab');
+    const tabs = portfolioTabs().getAllByRole('tab');
     expect(tabs.map((t) => t.textContent)).toEqual([
       expect.stringMatching(/^Starter/),
       expect.stringMatching(/^Core/),
@@ -153,7 +157,7 @@ describe('portfolio projects', () => {
     const firstUse = within(practice).getAllByRole('button')[0];
     const projectTitle = firstUse.querySelector('span')!.textContent!.split(' · ')[1];
     fireEvent.click(firstUse);
-    expect(screen.getByRole('tab', {selected: true})).toHaveTextContent(projectTitle);
+    expect(portfolioTabs().getByRole('tab', {selected: true})).toHaveTextContent(projectTitle);
   });
 });
 
@@ -173,5 +177,67 @@ describe('honest claims', () => {
     // Pick the first background to show the recommendation panel
     expect(screen.getAllByText(/rough estimate/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/not a hiring timeline/i)).toBeInTheDocument();
+  });
+});
+
+describe('interview practice', () => {
+  function openGuide() {
+    fireEvent.click(primaryNav().getByRole('button', {name: 'Field Guide'}));
+  }
+
+  it('hides the options until asked, then shows feedback and a self-check rubric', () => {
+    render(<App />);
+    openGuide();
+    const drill = screen.getAllByRole('article')[0];
+    expect(within(drill).queryByRole('group', {name: 'Answer options'})).toBeNull();
+
+    fireEvent.change(within(drill).getByLabelText(/your answer first/i), {
+      target: {value: 'I would ask who else is affected.'},
+    });
+    fireEvent.click(within(drill).getByRole('button', {name: /show answer options/i}));
+    const options = within(within(drill).getByRole('group', {name: 'Answer options'})).getAllByRole(
+      'button'
+    );
+    expect(options.length).toBeGreaterThanOrEqual(3);
+
+    fireEvent.click(options[0]);
+    expect(within(drill).getByText(/a strong answer covers/i)).toBeInTheDocument();
+    expect(within(drill).getByText(/compare these with what you wrote/i)).toBeInTheDocument();
+  });
+
+  it('shows only the current track by default, with an option to see all', () => {
+    render(<App />);
+    openGuide();
+    const before = screen.getAllByRole('article').length;
+    fireEvent.click(screen.getByRole('button', {name: /show all tracks/i}));
+    expect(screen.getAllByRole('article').length).toBeGreaterThan(before);
+  });
+
+  it('saves story drafts and enables copying once all four parts are filled', () => {
+    const {unmount} = render(<App />);
+    openGuide();
+    const stories = screen.getByRole('region', {name: /turn your old job into interview stories/i});
+    const copy = within(stories).getByRole('button', {name: /copy story/i});
+    expect(copy).toBeDisabled();
+
+    const fill = (label: RegExp, value: string) =>
+      fireEvent.change(within(stories).getByLabelText(label), {target: {value}});
+    fill(/^situation$/i, 'Booking system went down on a busy morning.');
+    fill(/^task$/i, 'I had to keep 40 patients moving.');
+    fill(/^action$/i, 'I switched to a paper rota and I called the vendor.');
+    fill(/^result$/i, 'All 40 patients were seen.');
+    expect(within(stories).getByRole('button', {name: /copy story/i})).toBeEnabled();
+
+    unmount();
+    render(<App />);
+    openGuide();
+    const again = screen.getByRole('region', {name: /turn your old job into interview stories/i});
+    expect(within(again).getByLabelText(/^result$/i)).toHaveValue('All 40 patients were seen.');
+  });
+
+  it('suggests picking a background when none is chosen', () => {
+    render(<App />);
+    openGuide();
+    expect(screen.getByRole('button', {name: /open career bridge/i})).toBeInTheDocument();
   });
 });

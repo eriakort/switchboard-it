@@ -6,7 +6,7 @@ import {CareerBridgeView} from './components/CareerBridgeView';
 import {FieldGuideView} from './components/FieldGuideView';
 import {RoadmapView} from './components/RoadmapView';
 import {StartHereView} from './components/StartHereView';
-import {AppView, GameId, NavigateFn, TrackId, UserProgress} from './types';
+import {AppView, GameId, NavigateFn, StoryDraft, TrackId, UserProgress} from './types';
 import {sound} from './utils/sound';
 import {
   calculateXp,
@@ -114,6 +114,10 @@ export default function App() {
 
   const handleToggleLabCheck = (key: string) => {
     setProgress((prev) => ({...prev, labChecks: toggleIn(prev.labChecks, key)}));
+  };
+
+  const handleSaveStory = (questionId: string, draft: StoryDraft) => {
+    setProgress((prev) => ({...prev, stories: {...prev.stories, [questionId]: draft}}));
   };
 
   const handleToggleSound = () => {
@@ -294,6 +298,7 @@ export default function App() {
               onToggleMilestone={handleToggleMilestone}
               onNavigate={navigate}
               onCompleteDrill={handleCompleteDrill}
+              onSaveStory={handleSaveStory}
               onResetAllProgress={handleResetAll}
             />
           )}

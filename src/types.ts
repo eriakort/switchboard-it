@@ -126,6 +126,8 @@ export interface UserProgress {
   milestoneChecks: Record<string, boolean>;
   /** Ticked real-world lab checks, keyed `${gameId}:${checkId}`. */
   labChecks: Record<string, boolean>;
+  /** Interview story drafts, keyed by StoryQuestion id. */
+  stories: Record<string, StoryDraft>;
 }
 
 export interface LogicGateChallenge {
@@ -197,7 +199,25 @@ export interface InterviewDrill {
     isStrong: boolean;
     feedback: string;
   }[];
+  /** What a strong answer covers; shown after answering so learners can self-check. */
+  rubric: string[];
   takeaway: string;
+}
+
+/** A common behavioural ("tell me about a time…") interview question. */
+export interface StoryQuestion {
+  id: string;
+  question: string;
+  /** What interviewers for IT roles usually listen for. */
+  listenFor: string;
+}
+
+/** A learner's saved answer, in situation / task / action / result form. */
+export interface StoryDraft {
+  situation: string;
+  task: string;
+  action: string;
+  result: string;
 }
 
 export interface ProjectMilestone {

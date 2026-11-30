@@ -106,6 +106,23 @@ describe('sanitizeProgress', () => {
     expect(loadProgress()).toEqual(progress);
   });
 
+  it('keeps valid story drafts, fills missing parts, trims over-long text and drops junk', () => {
+    const result = sanitizeProgress({
+      stories: {
+        'why-it': {situation: 'S', task: 'T', action: 'A', result: 'R'},
+        'mistake': {situation: 'only this', task: 42},
+        'empty': {situation: '', task: '', action: '', result: ''},
+        'junk': 'not a draft',
+        'long': {situation: 'x'.repeat(5000)},
+      },
+    });
+    expect(result.stories['why-it']).toEqual({situation: 'S', task: 'T', action: 'A', result: 'R'});
+    expect(result.stories['mistake']).toEqual({situation: 'only this', task: '', action: '', result: ''});
+    expect(result.stories).not.toHaveProperty('empty');
+    expect(result.stories).not.toHaveProperty('junk');
+    expect(result.stories['long'].situation).toHaveLength(2000);
+  });
+
   it('never returns an object that shares the defaults (no accidental mutation)', () => {
     const result = sanitizeProgress({});
     expect(result.highScores).not.toBe(DEFAULT_PROGRESS.highScores);

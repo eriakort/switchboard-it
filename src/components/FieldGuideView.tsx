@@ -14,17 +14,24 @@ import {
   MessageSquare,
   RotateCcw,
 } from 'lucide-react';
-import {
-  CAREER_TRACKS,
-  CERTIFICATIONS_CHECKED_ON,
-  INTERVIEW_DRILLS,
-} from '../data/careerTracks';
+import {CAREER_TRACKS, CERTIFICATIONS_CHECKED_ON} from '../data/careerTracks';
+import {INTERVIEW_DRILLS, STORY_QUESTIONS} from '../data/interviewPractice';
 import {CURRICULUM_MODULES} from '../data/curriculum';
 import {CAPSTONE_PROJECTS} from '../data/portfolioProjects';
 import {REAL_LABS} from '../data/realLabs';
-import {GameId, NavigateFn, ProjectLevel, TierNumber, TrackId, UserProgress} from '../types';
+import {
+  GameId,
+  NavigateFn,
+  ProjectLevel,
+  StoryDraft,
+  TierNumber,
+  TrackId,
+  UserProgress,
+} from '../types';
+import {isStoryComplete} from '../utils/interview';
 import {sound} from '../utils/sound';
-import {getTrackLabel, labCheckKey, milestoneKey} from '../utils/storage';
+import {DEFAULT_PROGRESS, getTrackLabel, labCheckKey, milestoneKey} from '../utils/storage';
+import {InterviewPractice} from './InterviewPractice';
 
 const LEVEL_LABEL: Record<ProjectLevel, string> = {
   starter: 'Starter',
@@ -46,6 +53,7 @@ interface FieldGuideViewProps {
   onToggleMilestone: (key: string) => void;
   onNavigate: NavigateFn;
   onCompleteDrill: (drillId: string) => void;
+  onSaveStory: (questionId: string, draft: StoryDraft) => void;
   onResetAllProgress: () => void;
 }
 
@@ -55,6 +63,7 @@ export function FieldGuideView({
   onToggleMilestone,
   onNavigate,
   onCompleteDrill,
+  onSaveStory,
   onResetAllProgress,
 }: FieldGuideViewProps) {
   const initialProject = CAPSTONE_PROJECTS.find((p) => p.id === initialProjectId);
@@ -102,13 +111,24 @@ export function FieldGuideView({
     REAL_LABS[id].checks.every((c) => progress.labChecks[labCheckKey(id, c.id)])
   ).length;
 
-  // Readiness counts real-world proof (milestones, labs) alongside in-app practice.
+  const totalGames = Object.keys(DEFAULT_PROGRESS.highScores).length;
+  const completedStories = STORY_QUESTIONS.filter((q) => isStoryComplete(progress.stories[q.id])).length;
+  // Only count drills that still exist (ids can be retired when content changes).
+  const doneDrills = INTERVIEW_DRILLS.filter((d) => progress.completedDrills.includes(d.id)).length;
+
+  // Readiness counts real-world proof (milestones, labs, stories) alongside in-app practice.
   const totalItems =
-    CURRICULUM_MODULES.length + 6 + INTERVIEW_DRILLS.length + totalMilestones + labIds.length;
+    CURRICULUM_MODULES.length +
+    totalGames +
+    INTERVIEW_DRILLS.length +
+    STORY_QUESTIONS.length +
+    totalMilestones +
+    labIds.length;
   const completedItems =
     progress.completedModuleIds.length +
     progress.completedGames.length +
-    progress.completedDrills.length +
+    doneDrills +
+    completedStories +
     doneMilestones +
     completedLabs;
   const readinessPct = Math.round((completedItems / totalItems) * 100);
@@ -221,9 +241,14 @@ export function FieldGuideView({
               <p>
                 {progress.completedModuleIds.length}/{CURRICULUM_MODULES.length} Lessons
               </p>
-              <p>{progress.completedGames.length}/6 Games</p>
               <p>
-                {progress.completedDrills.length}/{INTERVIEW_DRILLS.length} Drills
+                {progress.completedGames.length}/{totalGames} Games
+              </p>
+              <p>
+                {doneDrills}/{INTERVIEW_DRILLS.length} Drills
+              </p>
+              <p>
+                {completedStories}/{STORY_QUESTIONS.length} Interview stories
               </p>
               <p>
                 {doneMilestones}/{totalMilestones} Portfolio milestones
@@ -509,114 +534,13 @@ export function FieldGuideView({
         </div>
       </section>
 
-      {/* Interactive Mock Interview Drills */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900">
-              Scenario Interview Practice
-            </h2>
-            <p className="text-sm text-slate-600">
-              Choose the strongest response to realistic IT hiring scenarios (+75 XP each).
-            </p>
-          </div>
-          <span className="text-xs text-slate-500 tabular-nums">
-            {progress.completedDrills.length} / {INTERVIEW_DRILLS.length} Drills Completed
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {INTERVIEW_DRILLS.map((drill) => {
-            const chosenIdx = selectedOptions[drill.id];
-            const chosenOption =
-              chosenIdx !== undefined ? drill.options[chosenIdx] : null;
-            const isMastered = progress.completedDrills.includes(drill.id);
-
-            return (
-              <div
-                key={drill.id}
-                className="bg-white border border-slate-200 rounded-xl p-6 space-y-4 flex flex-col justify-between"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                    <span>
-                      {getTrackLabel(drill.track)} · {drill.level}
-                    </span>
-                    {isMastered && (
-                      <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        Mastered
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="space-y-1">
-                    <h3 className="text-base font-semibold text-slate-900 flex items-start gap-2">
-                      <MessageSquare
-                        className="w-4 h-4 text-sky-600 shrink-0 mt-1"
-                        aria-hidden="true"
-                      />
-                      <span>{drill.prompt}</span>
-                    </h3>
-                    <p className="text-xs text-slate-500 pl-6">{drill.context}</p>
-                  </div>
-
-                  <div className="space-y-2">
-                    {drill.options.map((opt, idx) => {
-                      const isPicked = chosenIdx === idx;
-                      return (
-                        <button
-                          key={opt.label}
-                          type="button"
-                          onClick={() => {
-                            setSelectedOptions((prev) => ({
-                              ...prev,
-                              [drill.id]: idx,
-                            }));
-                            if (opt.isStrong) {
-                              sound.success();
-                              onCompleteDrill(drill.id);
-                            } else {
-                              sound.error();
-                            }
-                          }}
-                          className={`w-full text-left p-3 text-sm rounded-lg border transition-colors cursor-pointer ${
-                            isPicked
-                              ? opt.isStrong
-                                ? 'bg-emerald-50 border-emerald-600 text-emerald-950'
-                                : 'bg-amber-50 border-amber-500 text-amber-950'
-                              : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {chosenOption && (
-                  <div
-                    className={`p-3.5 rounded-lg border text-xs leading-relaxed ${
-                      chosenOption.isStrong
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                        : 'bg-amber-50 border-amber-200 text-amber-900'
-                    }`}
-                  >
-                    <p className="font-semibold">
-                      {chosenOption.isStrong ? 'Strong Response' : 'Needs Refinement'}
-                    </p>
-                    <p className="mt-0.5">{chosenOption.feedback}</p>
-                    <p className="mt-1.5 text-slate-700 font-medium">
-                      Key Takeaway: {drill.takeaway}
-                    </p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      <InterviewPractice
+        activeTrack={activeTrack}
+        progress={progress}
+        onCompleteDrill={onCompleteDrill}
+        onSaveStory={onSaveStory}
+        onNavigate={onNavigate}
+      />
 
       {/* GitHub Maintainer Content Studio */}
       <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-5">
