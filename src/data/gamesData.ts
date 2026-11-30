@@ -332,10 +332,10 @@ export const CLOUD_SCENARIOS: CloudScenario[] = [
     title: 'Regional SaaS Launch',
     difficulty: 'Intermediate',
     clientBrief:
-      'A growing B2B HR portal expects 12,000 req/s during Monday morning payroll, needs sub-60ms response times, 99.95% uptime, and a strict $1,450/mo budget.',
+      'A growing B2B HR portal expects 12,000 req/s during Monday morning payroll, needs sub-60ms response times, 99.85% uptime, and a strict $1,450/mo budget.',
     targetRps: 12000,
     maxLatencyMs: 60,
-    minAvailability: 99.95,
+    minAvailability: 99.85,
     maxMonthlyBudget: 1450,
     requiresSecurityWaf: true,
     insight:

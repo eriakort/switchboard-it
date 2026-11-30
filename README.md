@@ -23,6 +23,23 @@ npm install
 npm run dev
 ```
 
+## Testing
+
+```bash
+npm test            # run all tests once
+npm run test:watch  # re-run on save
+npm run check       # type-check + tests + build (same as CI)
+```
+
+- `src/data/data.test.ts` — content integrity: unique ids, valid cross-references (tracks, games), quiz answers pointing at real options, Outage quick-commands that actually respond, SQL answers matching the rows the prompt promises.
+- `src/utils/gameLogic.test.ts` — every Logic Circuit and Cloud Architect level is winnable (brute-forces every possible stack) and isn't already won at the start.
+- `src/components/games/games.test.tsx` — full playthroughs of the games plus regression tests for scoring bugs.
+- `src/App.test.tsx` — every page and game opens without errors, including with corrupted saved progress.
+
+If you edit `src/data/`, run `npm test`: a typo'd id or an unwinnable level will fail with a message naming the item.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs install, type-check, tests and build on every push to `main` and every pull request.
+
 ## Build
 
 ```bash

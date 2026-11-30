@@ -21,7 +21,7 @@ interface IncidentRow {
   team: string;
 }
 
-const SAMPLE_TABLE: IncidentRow[] = [
+export const SAMPLE_TABLE: IncidentRow[] = [
   {id: 101, service: 'checkout-api', severity: 'HIGH', status: 'OPEN', latencyMs: 840, team: 'Platform'},
   {id: 102, service: 'auth-portal', severity: 'MEDIUM', status: 'RESOLVED', latencyMs: 42, team: 'Security'},
   {id: 103, service: 'billing-db', severity: 'HIGH', status: 'OPEN', latencyMs: 1250, team: 'Data'},
@@ -41,7 +41,7 @@ interface SqlChallenge {
   }[];
 }
 
-const SQL_CHALLENGES: SqlChallenge[] = [
+export const SQL_CHALLENGES: SqlChallenge[] = [
   {
     id: 'sql-1',
     prompt: 'Filter all OPEN incidents with HIGH severity so the on-call engineer sees urgent failures only.',
@@ -94,7 +94,7 @@ const SQL_CHALLENGES: SqlChallenge[] = [
   },
 ];
 
-const GIT_RESCUE_STEPS = [
+export const GIT_RESCUE_STEPS = [
   {
     id: 'branch',
     cmd: 'git checkout -b fix/timeout-config',

@@ -11,7 +11,7 @@ interface HardwareSlot {
   clue: string;
 }
 
-const HARDWARE_SLOTS: HardwareSlot[] = [
+export const HARDWARE_SLOTS: HardwareSlot[] = [
   {
     id: 'psu',
     name: 'Power Supply (PSU)',
@@ -39,7 +39,7 @@ const HARDWARE_SLOTS: HardwareSlot[] = [
   },
 ];
 
-const CLICK_SEQUENCE = [
+export const CLICK_SEQUENCE = [
   {
     id: 'dhcp',
     title: 'DHCP Local IP',
