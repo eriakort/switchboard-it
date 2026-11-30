@@ -1,6 +1,6 @@
 import {
-  CapstoneProject,
   CareerTrack,
+  Certification,
   InterviewDrill,
   PriorBackground,
   TrackId,
@@ -81,12 +81,119 @@ export const PRIOR_BACKGROUNDS: PriorBackground[] = [
   },
 ];
 
+/**
+ * Date the certification names, versions and links below were last checked
+ * against each issuer's official page. Re-check and update this date when
+ * editing; exams are renamed and retired regularly.
+ */
+export const CERTIFICATIONS_CHECKED_ON = '2026-11-30';
+
+const CERT = {
+  aPlus: {
+    name: 'CompTIA A+',
+    issuer: 'CompTIA',
+    kind: 'certification',
+    url: 'https://www.comptia.org/en/certifications/a/core-1-and-2-v15/',
+    note: 'Two exams (Core 1 and Core 2), both from the same version.',
+  },
+  networkPlus: {
+    name: 'CompTIA Network+',
+    issuer: 'CompTIA',
+    kind: 'certification',
+    url: 'https://www.comptia.org/en/certifications/network/',
+  },
+  googleItSupport: {
+    name: 'Google IT Support Professional Certificate',
+    issuer: 'Google (on Coursera)',
+    kind: 'certification',
+    url: 'https://www.coursera.org/professional-certificates/google-it-support',
+    note: 'Beginner course series with a certificate. Replaces Microsoft 365 Fundamentals (MS-900), which Microsoft retired on 31 March 2026.',
+  },
+  awsCloudPractitioner: {
+    name: 'AWS Certified Cloud Practitioner',
+    issuer: 'Amazon Web Services',
+    kind: 'certification',
+    url: 'https://aws.amazon.com/certification/certified-cloud-practitioner/',
+  },
+  awsSolutionsArchitect: {
+    name: 'AWS Certified Solutions Architect – Associate',
+    issuer: 'Amazon Web Services',
+    kind: 'certification',
+    url: 'https://aws.amazon.com/certification/certified-solutions-architect-associate/',
+  },
+  terraformAssociate: {
+    name: 'HashiCorp Certified: Terraform Associate',
+    issuer: 'HashiCorp',
+    kind: 'certification',
+    url: 'https://developer.hashicorp.com/certifications/terraform-associate',
+  },
+  securityPlus: {
+    name: 'CompTIA Security+',
+    issuer: 'CompTIA',
+    kind: 'certification',
+    url: 'https://www.comptia.org/en/certifications/security/',
+    note: 'A new exam version (V8) was announced for around 17 November 2026. Check which version you are booking.',
+  },
+  isc2Cc: {
+    name: 'ISC2 Certified in Cybersecurity (CC)',
+    issuer: 'ISC2',
+    kind: 'certification',
+    url: 'https://www.isc2.org/certifications/cc',
+    note: 'New exam outline from 1 September 2026; use study material written for it. ISC2 closed its free "One Million CC" programme to new enrolments in May 2026.',
+  },
+  btl1: {
+    name: 'Blue Team Level 1 (BTL1)',
+    issuer: 'Security Blue Team',
+    kind: 'certification',
+    url: 'https://www.securityblue.team/why-btl1',
+    note: 'Practical, lab-based exam.',
+  },
+  googleDataAnalytics: {
+    name: 'Google Data Analytics Professional Certificate',
+    issuer: 'Google (on Coursera)',
+    kind: 'certification',
+    url: 'https://www.coursera.org/professional-certificates/google-data-analytics',
+  },
+  dbtFundamentals: {
+    name: 'dbt Fundamentals',
+    issuer: 'dbt Labs',
+    kind: 'course',
+    url: 'https://learn.getdbt.com/courses/dbt-fundamentals',
+    note: 'A course, not a certification. dbt Labs\' exam is the dbt Analytics Engineering Certification, which is more advanced.',
+  },
+  azureDataFundamentals: {
+    name: 'Microsoft Certified: Azure Data Fundamentals (DP-900)',
+    issuer: 'Microsoft',
+    kind: 'certification',
+    url: 'https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/',
+  },
+  istqbFoundation: {
+    name: 'ISTQB Certified Tester Foundation Level (CTFL)',
+    issuer: 'ISTQB',
+    kind: 'certification',
+    url: 'https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0',
+  },
+  awsDeveloper: {
+    name: 'AWS Certified Developer – Associate',
+    issuer: 'Amazon Web Services',
+    kind: 'certification',
+    url: 'https://aws.amazon.com/certification/certified-developer-associate/',
+    note: 'New exam version DVA-C03 from 1 December 2026 (DVA-C02 ended 30 November 2026). Use study material for DVA-C03.',
+  },
+  githubFoundations: {
+    name: 'GitHub Foundations',
+    issuer: 'GitHub',
+    kind: 'certification',
+    url: 'https://learn.microsoft.com/en-us/credentials/certifications/github-foundations',
+  },
+} satisfies Record<string, Certification>;
+
 export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
   support: {
     id: 'support',
     name: 'IT Support & Systems Admin',
     tagline: 'Master hardware, OS troubleshooting, identity, and fleet networks.',
-    rampMonths: '3–6 months to first role',
+    studyEstimate: '3–6 months of study (rough estimate)',
     entryRoles: ['IT Support Specialist', 'Help Desk Analyst', 'Desktop Engineer'],
     advancedRoles: ['Systems Administrator', 'Infrastructure Engineer', 'IT Manager'],
     transferableStrengths: [
@@ -94,7 +201,11 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
       'Systematic root-cause isolation',
       'Translating technical fixes into plain language',
     ],
-    starterCerts: ['CompTIA A+', 'CompTIA Network+', 'Microsoft 365 Fundamentals'],
+    certifications: [
+      CERT.aPlus,
+      CERT.networkPlus,
+      CERT.googleItSupport,
+    ],
     keyTools: ['Linux CLI', 'Active Directory / Entra ID', 'DNS & DHCP', 'Bash / PowerShell'],
     recommendedGame: 'outage-responder',
   },
@@ -102,7 +213,7 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
     id: 'cloud',
     name: 'Cloud & DevOps Engineering',
     tagline: 'Design resilient infrastructure, containers, and automated pipelines.',
-    rampMonths: '6–10 months to first role',
+    studyEstimate: '6–10 months of study (rough estimate)',
     entryRoles: ['Junior Cloud Support', 'Build & Release Analyst', 'NOC Engineer'],
     advancedRoles: ['Cloud Architect', 'Site Reliability Engineer', 'Platform Engineer'],
     transferableStrengths: [
@@ -110,7 +221,11 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
       'Process automation and repeatability',
       'Cross-team incident coordination',
     ],
-    starterCerts: ['AWS Cloud Practitioner', 'AWS Solutions Architect Associate', 'Terraform Associate'],
+    certifications: [
+      CERT.awsCloudPractitioner,
+      CERT.awsSolutionsArchitect,
+      CERT.terraformAssociate,
+    ],
     keyTools: ['Docker & Containers', 'Terraform (IaC)', 'CI/CD Pipelines', 'Load Balancers & CDN'],
     recommendedGame: 'cloud-architect',
   },
@@ -118,7 +233,7 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
     id: 'security',
     name: 'Cybersecurity & GRC',
     tagline: 'Protect networks, audit access controls, and contain live threats.',
-    rampMonths: '6–9 months to first role',
+    studyEstimate: '6–9 months of study (rough estimate)',
     entryRoles: ['SOC Analyst Tier 1', 'Security Compliance Analyst', 'IAM Specialist'],
     advancedRoles: ['Incident Commander', 'Security Architect', 'Penetration Tester'],
     transferableStrengths: [
@@ -126,7 +241,11 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
       'Pattern recognition for anomalous activity',
       'Evidence preservation and chain of custody',
     ],
-    starterCerts: ['CompTIA Security+', 'ISC2 Certified in Cybersecurity', 'Blue Team Level 1'],
+    certifications: [
+      CERT.securityPlus,
+      CERT.isc2Cc,
+      CERT.btl1,
+    ],
     keyTools: ['Firewalls & Packet Inspection', 'SIEM Log Queries', 'IAM & Zero Trust', 'TLS / PKI'],
     recommendedGame: 'packet-router',
   },
@@ -134,7 +253,7 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
     id: 'data',
     name: 'Data & Analytics Engineering',
     tagline: 'Turn raw operational records into clean pipelines and decisions.',
-    rampMonths: '5–8 months to first role',
+    studyEstimate: '5–8 months of study (rough estimate)',
     entryRoles: ['Junior Data Analyst', 'BI Operations Specialist', 'Reporting Engineer'],
     advancedRoles: ['Analytics Engineer', 'Data Platform Architect', 'ML Ops Engineer'],
     transferableStrengths: [
@@ -142,7 +261,11 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
       'Quantifying business KPIs and variance',
       'Spotting bad assumptions before executive sign-off',
     ],
-    starterCerts: ['Google Data Analytics', 'dbt Fundamentals', 'Azure Data Fundamentals'],
+    certifications: [
+      CERT.googleDataAnalytics,
+      CERT.dbtFundamentals,
+      CERT.azureDataFundamentals,
+    ],
     keyTools: ['SQL Joins & Window Functions', 'Python (Pandas)', 'Data Modeling', 'Query Optimization'],
     recommendedGame: 'binary-circuit',
   },
@@ -150,7 +273,7 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
     id: 'engineering',
     name: 'Software & QA Engineering',
     tagline: 'Build reliable web applications, APIs, and automated test suites.',
-    rampMonths: '6–12 months to first role',
+    studyEstimate: '6–12 months of study (rough estimate)',
     entryRoles: ['QA Automation Engineer', 'Junior Frontend Developer', 'Support Engineer'],
     advancedRoles: ['Full-Stack Engineer', 'Staff Systems Engineer', 'Engineering Lead'],
     transferableStrengths: [
@@ -158,7 +281,11 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
       'Advocating for end-user clarity',
       'Iterative testing and structured feedback',
     ],
-    starterCerts: ['ISTQB Foundation', 'AWS Developer Associate', 'GitHub Foundations'],
+    certifications: [
+      CERT.istqbFoundation,
+      CERT.awsDeveloper,
+      CERT.githubFoundations,
+    ],
     keyTools: ['TypeScript / Python', 'Git Version Control', 'REST APIs & HTTP', 'Automated Testing'],
     recommendedGame: 'outage-responder',
   },
@@ -316,87 +443,3 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
     takeaway: 'Every manual fix is an opportunity for documentation, monitoring, and automation.',
   },
 ];
-
-export const CAPSTONE_PROJECTS: CapstoneProject[] = [
-  {
-    id: 'cap-support',
-    track: 'support',
-    title: 'Home Lab Fleet & Automated Ticketing Runbook',
-    estimatedHours: '6–8 hrs',
-    summary:
-      'Set up a virtual Windows/Linux workstation pair with user RBAC, local DNS resolution, and documented troubleshooting runbooks in GitHub.',
-    stackTags: ['Linux VM', 'DNS & DHCP', 'RBAC Accounts', 'Markdown Runbooks'],
-    milestones: [
-      'Provision a Linux server VM and configure non-root sudo user permissions',
-      'Simulate a broken local DNS entry and capture diagnostic commands (dig, ss, ping)',
-      'Publish a 3-incident troubleshooting playbook repository on GitHub',
-    ],
-    resumeBullet:
-      'Built a cross-OS virtual lab with least-privilege user administration and authored documented root-cause runbooks for DNS, service, and storage outages.',
-  },
-  {
-    id: 'cap-cloud',
-    track: 'cloud',
-    title: 'Auto-Scaled Web Stack with Terraform & CI Checks',
-    estimatedHours: '10–12 hrs',
-    summary:
-      'Deploy a containerized web API behind a load balancer with Infrastructure-as-Code templates, automated health checks, and cost budget alerts.',
-    stackTags: ['Docker', 'Terraform', 'GitHub Actions', 'Load Balancing'],
-    milestones: [
-      'Containerize a sample health-checked web API with a clean Dockerfile',
-      'Define VPC, load balancer, and compute replicas in declarative Terraform config',
-      'Configure a GitHub Actions workflow that lints and tests every Pull Request',
-    ],
-    resumeBullet:
-      'Provisioned a multi-zone containerized web stack using Terraform IaC and automated CI/CD verification gates via GitHub Actions.',
-  },
-  {
-    id: 'cap-security',
-    track: 'security',
-    title: 'Hardened Gateway & Firewall Threat Lab',
-    estimatedHours: '8–10 hrs',
-    summary:
-      'Configure default-deny firewall policies, inspect simulated brute-force SSH logs, and enforce TLS + key-only authentication.',
-    stackTags: ['UFW / Security Groups', 'SSH Keys', 'TLS / OpenSSL', 'Log Audit'],
-    milestones: [
-      'Enforce default-deny inbound rules exposing only encrypted Port 443 publicly',
-      'Disable password SSH logins and verify Ed25519 key-based access',
-      'Write a log-triage summary identifying brute-force IPs from auth logs',
-    ],
-    resumeBullet:
-      'Hardened Linux host ingress using default-deny firewall policies, key-only SSH, and automated log triage for unauthorized access probes.',
-  },
-  {
-    id: 'cap-data',
-    track: 'data',
-    title: 'Idempotent Operations Analytics Pipeline',
-    estimatedHours: '8–10 hrs',
-    summary:
-      'Model clean relational incident and order tables, write SQL reconciliation queries, and automate data quality checks before reporting.',
-    stackTags: ['PostgreSQL', 'SQL Joins', 'Idempotent Upsert', 'Data Quality'],
-    milestones: [
-      'Design normalized relational tables for incidents, teams, and SLA targets',
-      'Write parameterized SQL aggregations computing p95 resolution times by team',
-      'Add automated null/duplicate assertion checks in a GitHub workflow',
-    ],
-    resumeBullet:
-      'Engineered an idempotent SQL analytics model tracking SLA latency and team throughput with automated schema and duplicate-row validation.',
-  },
-  {
-    id: 'cap-engineering',
-    track: 'engineering',
-    title: 'Interactive REST Service with Automated Test Suite',
-    estimatedHours: '10–14 hrs',
-    summary:
-      'Build a TypeScript API and clean frontend dashboard with proper HTTP status handling (200/401/403/404), automated tests, and PR workflow.',
-    stackTags: ['TypeScript', 'REST API', 'Automated Tests', 'Git PRs'],
-    milestones: [
-      'Implement typed CRUD endpoints with input validation and clear HTTP error codes',
-      'Add unit and integration tests verifying auth boundaries and edge cases',
-      'Ship features via Git feature branches and documented Pull Requests',
-    ],
-    resumeBullet:
-      'Developed a full-stack TypeScript web application featuring validated REST APIs, role-guarded endpoints, and automated CI test coverage.',
-  },
-];
-

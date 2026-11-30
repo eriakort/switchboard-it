@@ -1,13 +1,13 @@
 import {useState} from 'react';
 import {ArrowRight, Compass, Gamepad2, Layers} from 'lucide-react';
 import {CURRICULUM_MODULES} from '../data/curriculum';
-import {AppView, GameId, IllustrationId, UserProgress} from '../types';
+import {IllustrationId, NavigateFn, UserProgress} from '../types';
 import {sound} from '../utils/sound';
 import {InteractiveIllustrationDeck} from './AnimatedIllustrations';
 
 interface StartHereViewProps {
   progress: UserProgress;
-  onNavigate: (view: AppView, gameId?: GameId, moduleId?: string) => void;
+  onNavigate: NavigateFn;
 }
 
 type IllustrationStageGroup = 'day1' | 'core' | 'advanced';

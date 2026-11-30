@@ -18,6 +18,8 @@ export const DEFAULT_PROGRESS: UserProgress = {
   completedGames: [],
   completedDrills: [],
   soundEnabled: true,
+  milestoneChecks: {},
+  labChecks: {},
 };
 
 const TRACK_IDS: readonly TrackId[] = ['support', 'cloud', 'security', 'data', 'engineering'];
@@ -31,6 +33,16 @@ const WORK_STYLES: readonly UserProgress['workStyle'][] = [
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/** Keeps only `key: true` entries with string keys; drops anything else. */
+const checkRecord = (v: unknown): Record<string, boolean> => {
+  if (!isRecord(v)) return {};
+  const out: Record<string, boolean> = {};
+  for (const [key, value] of Object.entries(v)) {
+    if (value === true) out[key] = true;
+  }
+  return out;
+};
+
 const stringArray = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 
@@ -40,7 +52,7 @@ const stringArray = (v: unknown): string[] =>
  * instead of crashing the app later (e.g. `.includes` on a non-array).
  */
 export function sanitizeProgress(raw: unknown): UserProgress {
-  if (!isRecord(raw)) return DEFAULT_PROGRESS;
+  if (!isRecord(raw)) return {...DEFAULT_PROGRESS, milestoneChecks: {}, labChecks: {}};
 
   const gameIds = Object.keys(DEFAULT_PROGRESS.highScores) as GameId[];
   const savedScores = isRecord(raw.highScores) ? raw.highScores : {};
@@ -69,6 +81,8 @@ export function sanitizeProgress(raw: unknown): UserProgress {
     completedDrills: stringArray(raw.completedDrills),
     soundEnabled:
       typeof raw.soundEnabled === 'boolean' ? raw.soundEnabled : DEFAULT_PROGRESS.soundEnabled,
+    milestoneChecks: checkRecord(raw.milestoneChecks),
+    labChecks: checkRecord(raw.labChecks),
   };
 }
 
@@ -140,3 +154,8 @@ export function getGameLabel(gameId: GameId): string {
   };
   return map[gameId];
 }
+
+export const milestoneKey = (projectId: string, milestoneId: string) =>
+  `${projectId}:${milestoneId}`;
+
+export const labCheckKey = (gameId: GameId, checkId: string) => `${gameId}:${checkId}`;

@@ -1,7 +1,11 @@
+import type {ReactNode} from 'react';
 import {motion} from 'motion/react';
 import {CheckCircle2, Cpu, Database, Layers, Play} from 'lucide-react';
-import {GameId, UserProgress} from '../types';
+import {REAL_LABS} from '../data/realLabs';
+import {GameId, NavigateFn, UserProgress} from '../types';
 import {sound} from '../utils/sound';
+import {labCheckKey} from '../utils/storage';
+import {RealLabPanel} from './RealLabPanel';
 import {ResilientImage} from './ResilientImage';
 import {BinaryCircuitGame} from './games/BinaryCircuitGame';
 import {CloudArchitectGame} from './games/CloudArchitectGame';
@@ -15,6 +19,8 @@ interface ArcadeViewProps {
   progress: UserProgress;
   onSelectGame: (gameId: GameId | null) => void;
   onFinishGame: (gameId: GameId, score: number, passed: boolean) => void;
+  onToggleLabCheck: (key: string) => void;
+  onNavigate: NavigateFn;
 }
 
 interface GameCatalogItem {
@@ -85,9 +91,25 @@ export function ArcadeView({
   progress,
   onSelectGame,
   onFinishGame,
+  onToggleLabCheck,
+  onNavigate,
 }: ArcadeViewProps) {
+  // Every game is followed by its "now do it for real" lab.
+  const withLab = (gameId: GameId, game: ReactNode) => (
+    <div className="space-y-8">
+      {game}
+      <RealLabPanel
+        lab={REAL_LABS[gameId]}
+        labChecks={progress.labChecks}
+        onToggleLabCheck={onToggleLabCheck}
+        onNavigate={onNavigate}
+      />
+    </div>
+  );
+
   if (activeGameId === 'day1-builder') {
-    return (
+    return withLab(
+      'day1-builder',
       <DayOneBuilderGame
         bestScore={progress.highScores['day1-builder']}
         onFinishGame={(score, passed) =>
@@ -99,7 +121,8 @@ export function ArcadeView({
   }
 
   if (activeGameId === 'binary-circuit') {
-    return (
+    return withLab(
+      'binary-circuit',
       <BinaryCircuitGame
         bestScore={progress.highScores['binary-circuit']}
         onFinishGame={(score, passed) =>
@@ -111,7 +134,8 @@ export function ArcadeView({
   }
 
   if (activeGameId === 'packet-router') {
-    return (
+    return withLab(
+      'packet-router',
       <PacketRouterGame
         bestScore={progress.highScores['packet-router']}
         onFinishGame={(score, passed) =>
@@ -123,7 +147,8 @@ export function ArcadeView({
   }
 
   if (activeGameId === 'query-merge') {
-    return (
+    return withLab(
+      'query-merge',
       <QueryMergeGame
         bestScore={progress.highScores['query-merge']}
         onFinishGame={(score, passed) =>
@@ -135,7 +160,8 @@ export function ArcadeView({
   }
 
   if (activeGameId === 'outage-responder') {
-    return (
+    return withLab(
+      'outage-responder',
       <OutageResponderGame
         bestScore={progress.highScores['outage-responder']}
         onFinishGame={(score, passed) =>
@@ -147,7 +173,8 @@ export function ArcadeView({
   }
 
   if (activeGameId === 'cloud-architect') {
-    return (
+    return withLab(
+      'cloud-architect',
       <CloudArchitectGame
         bestScore={progress.highScores['cloud-architect']}
         onFinishGame={(score, passed) =>
@@ -329,8 +356,17 @@ export function ArcadeView({
               </div>
 
               <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
-                <span className="text-xs font-mono text-slate-600 tabular-nums">
-                  Best Score: {best}
+                <span className="text-xs font-mono text-slate-600 tabular-nums space-x-3">
+                  <span>Best Score: {best}</span>
+                  <span>
+                    Real lab:{' '}
+                    {
+                      REAL_LABS[game.id].checks.filter(
+                        (c) => progress.labChecks[labCheckKey(game.id, c.id)]
+                      ).length
+                    }
+                    /{REAL_LABS[game.id].checks.length}
+                  </span>
                 </span>
                 <button
                   type="button"

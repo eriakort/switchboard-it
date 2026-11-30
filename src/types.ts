@@ -1,5 +1,11 @@
 export type AppView = 'start' | 'bridge' | 'roadmap' | 'arcade' | 'guide';
 
+/**
+ * Switch page. `targetId` is a curriculum module id for 'roadmap' and a
+ * portfolio project id for 'guide'.
+ */
+export type NavigateFn = (view: AppView, gameId?: GameId, targetId?: string) => void;
+
 export type TrackId =
   | 'support'
   | 'cloud'
@@ -48,13 +54,28 @@ export interface CareerTrack {
   id: TrackId;
   name: string;
   tagline: string;
-  rampMonths: string;
+  /**
+   * Our rough estimate of study time before applying. Not sourced data and
+   * not a hiring timeline — the UI always shows it with that caveat.
+   */
+  studyEstimate: string;
   entryRoles: string[];
   advancedRoles: string[];
   transferableStrengths: string[];
-  starterCerts: string[];
+  certifications: Certification[];
   keyTools: string[];
   recommendedGame: GameId;
+}
+
+export interface Certification {
+  name: string;
+  issuer: string;
+  /** A course teaches; a certification is an exam-backed credential. */
+  kind: 'certification' | 'course';
+  /** Official page, checked on CERTIFICATIONS_CHECKED_ON. */
+  url: string;
+  /** Anything a learner should know before booking (version changes etc.). */
+  note?: string;
 }
 
 export interface LessonCheck {
@@ -101,6 +122,10 @@ export interface UserProgress {
   completedGames: GameId[];
   completedDrills: string[];
   soundEnabled: boolean;
+  /** Ticked portfolio milestones, keyed `${projectId}:${milestoneId}`. */
+  milestoneChecks: Record<string, boolean>;
+  /** Ticked real-world lab checks, keyed `${gameId}:${checkId}`. */
+  labChecks: Record<string, boolean>;
 }
 
 export interface LogicGateChallenge {
@@ -175,13 +200,54 @@ export interface InterviewDrill {
   takeaway: string;
 }
 
+export interface ProjectMilestone {
+  id: string;
+  /** What to do. */
+  task: string;
+  /** The concrete thing the learner ends up with to show an employer. */
+  evidence: string;
+  /** Roadmap modules that teach what this milestone needs. */
+  moduleIds: string[];
+}
+
+export type ProjectLevel = 'starter' | 'core' | 'stretch';
+
 export interface CapstoneProject {
   id: string;
   track: TrackId;
+  level: ProjectLevel;
   title: string;
+  /** Rough effort estimate. */
   estimatedHours: string;
   summary: string;
   stackTags: string[];
-  milestones: string[];
-  resumeBullet: string;
+  milestones: ProjectMilestone[];
+  /** Résumé line with [placeholders] to fill with the learner's real results. */
+  resumeTemplate: string;
+  /** Cost, privacy or legal warnings shown before starting. */
+  safetyNote?: string;
+}
+
+export interface RealLabStep {
+  id: string;
+  text: string;
+  /** Optional commands, shown as code. One per line. */
+  commands?: string[];
+}
+
+export interface RealLab {
+  gameId: GameId;
+  title: string;
+  summary: string;
+  /** Rough effort estimate. */
+  timeEstimate: string;
+  youWillNeed: string[];
+  safety: string[];
+  steps: RealLabStep[];
+  /** Self-check list; ticks are saved in progress.labChecks. */
+  checks: {id: string; text: string}[];
+  /** What to keep as proof for a portfolio. */
+  evidence: string;
+  /** Portfolio project this lab feeds into, if any. */
+  relatedProjectId?: string;
 }
