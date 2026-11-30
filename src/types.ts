@@ -21,7 +21,8 @@ export type GameId =
   | 'packet-router'
   | 'query-merge'
   | 'outage-responder'
-  | 'cloud-architect';
+  | 'cloud-architect'
+  | 'ticket-queue';
 
 export type IllustrationId =
   | 'hardware-bus'
@@ -111,6 +112,7 @@ export interface GameHighScores {
   'query-merge': number;
   'outage-responder': number;
   'cloud-architect': number;
+  'ticket-queue': number;
 }
 
 export interface UserProgress {
@@ -173,6 +175,22 @@ export interface OutageScenario {
   fixCommand: string;
   successMessage: string;
   rootCauseSummary: string;
+}
+
+export type TicketPriority = 'P1' | 'P2' | 'P3' | 'P4';
+
+/** One help-desk ticket: triage it, pick the next action, pick the user update. */
+export interface TicketScenario {
+  id: string;
+  from: string;
+  subject: string;
+  body: string;
+  impact: string;
+  urgency: string;
+  priority: TicketPriority;
+  priorityReason: string;
+  actions: {label: string; best: boolean; feedback: string}[];
+  replies: {text: string; best: boolean; feedback: string}[];
 }
 
 export interface CloudScenario {

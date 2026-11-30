@@ -14,6 +14,7 @@ export const DEFAULT_PROGRESS: UserProgress = {
     'query-merge': 0,
     'outage-responder': 0,
     'cloud-architect': 0,
+    'ticket-queue': 0,
   },
   completedGames: [],
   completedDrills: [],
@@ -172,6 +173,7 @@ export function getGameLabel(gameId: GameId): string {
     'query-merge': 'Query & Merge Lab',
     'outage-responder': 'Outage Responder',
     'cloud-architect': 'Cloud Architect Sprint',
+    'ticket-queue': 'Help-Desk Ticket Queue',
   };
   return map[gameId];
 }

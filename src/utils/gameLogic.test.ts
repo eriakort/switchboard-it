@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {CLOUD_SCENARIOS, LOGIC_GATE_CHALLENGES} from '../data/gamesData';
+import {CLOUD_SCENARIOS, LOGIC_GATE_CHALLENGES, TICKET_SCENARIOS} from '../data/gamesData';
 import {
   allPossibleStacks,
   checkStack,
@@ -7,6 +7,10 @@ import {
   DEFAULT_STACK,
   evalGate,
   evaluateCircuit,
+  priorityPoints,
+  TICKET_POINTS,
+  ticketMaxScore,
+  ticketPassScore,
 } from './gameLogic';
 
 describe('evalGate', () => {
@@ -87,4 +91,26 @@ describe('Cloud Architect levels', () => {
       ).toBe(false);
     }
   );
+});
+
+describe('Help-Desk Ticket Queue scoring', () => {
+  it('gives full points for the exact priority and partial for one level off', () => {
+    expect(priorityPoints('P2', 'P2')).toBe(TICKET_POINTS.priority);
+    expect(priorityPoints('P1', 'P2')).toBe(TICKET_POINTS.priorityNear);
+    expect(priorityPoints('P3', 'P2')).toBe(TICKET_POINTS.priorityNear);
+    expect(priorityPoints('P4', 'P2')).toBe(0);
+    expect(priorityPoints('bogus', 'P2')).toBe(0);
+  });
+
+  it('a perfect shift scores the maximum and passes', () => {
+    const n = TICKET_SCENARIOS.length;
+    const perfect = n * (TICKET_POINTS.priority + TICKET_POINTS.action + TICKET_POINTS.reply);
+    expect(ticketMaxScore(n)).toBe(perfect);
+    expect(perfect).toBeGreaterThanOrEqual(ticketPassScore(n));
+  });
+
+  it('getting every priority right but every action and reply wrong does not pass', () => {
+    const n = TICKET_SCENARIOS.length;
+    expect(n * TICKET_POINTS.priority).toBeLessThan(ticketPassScore(n));
+  });
 });

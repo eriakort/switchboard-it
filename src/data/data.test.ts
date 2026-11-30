@@ -15,6 +15,7 @@ import {
   LOGIC_GATE_CHALLENGES,
   OUTAGE_SCENARIOS,
   PACKET_TEMPLATES,
+  TICKET_SCENARIOS,
 } from './gamesData';
 import {DEFAULT_PROGRESS} from '../utils/storage';
 import {
@@ -49,6 +50,7 @@ describe('unique ids', () => {
     ['PACKET_TEMPLATES', PACKET_TEMPLATES],
     ['OUTAGE_SCENARIOS', OUTAGE_SCENARIOS],
     ['CLOUD_SCENARIOS', CLOUD_SCENARIOS],
+    ['TICKET_SCENARIOS', TICKET_SCENARIOS],
     ['SQL_CHALLENGES', SQL_CHALLENGES],
     ['GIT_RESCUE_STEPS', GIT_RESCUE_STEPS],
     ['HARDWARE_SLOTS', HARDWARE_SLOTS],
@@ -298,5 +300,19 @@ describe('PC & Request Builder data', () => {
   it('has hardware clues and an ordered click journey', () => {
     for (const slot of HARDWARE_SLOTS) expectNonEmpty(slot.clue, `${slot.id}.clue`);
     expect(CLICK_SEQUENCE.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('Help-Desk Ticket Queue data', () => {
+  it.each(TICKET_SCENARIOS.map((t) => [t.id, t] as const))('%s is playable', (_id, t) => {
+    expect(['P1', 'P2', 'P3', 'P4']).toContain(t.priority);
+    expectNonEmpty(t.priorityReason, `${t.id}.priorityReason`);
+    expect(t.actions.filter((a) => a.best)).toHaveLength(1);
+    expect(t.replies.filter((r) => r.best)).toHaveLength(1);
+    for (const o of [...t.actions, ...t.replies]) expectNonEmpty(o.feedback, `${t.id} feedback`);
+  });
+
+  it('the shift covers more than one priority level', () => {
+    expect(new Set(TICKET_SCENARIOS.map((t) => t.priority)).size).toBeGreaterThanOrEqual(3);
   });
 });

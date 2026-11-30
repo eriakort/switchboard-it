@@ -109,8 +109,8 @@ describe('real-world labs', () => {
     render(<App />);
     fireEvent.click(primaryNav().getByRole('button', {name: 'IT Arcade'}));
     // Outage Responder's lab feeds the IT Support core project
-    const cards = screen.getAllByRole('button', {name: /launch game/i});
-    fireEvent.click(cards[4]);
+    const card = screen.getByRole('heading', {name: 'Outage Responder'}).closest('article')!;
+    fireEvent.click(within(card).getByRole('button', {name: /launch game/i}));
     fireEvent.click(screen.getByRole('button', {name: /use it in:/i}));
     expect(portfolioTabs().getByRole('tab', {selected: true})).toHaveTextContent(/home lab/i);
   });

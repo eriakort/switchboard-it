@@ -206,7 +206,7 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
       CERT.googleItSupport,
     ],
     keyTools: ['Linux CLI', 'Active Directory / Entra ID', 'DNS & DHCP', 'Bash / PowerShell'],
-    recommendedGame: 'outage-responder',
+    recommendedGame: 'ticket-queue',
   },
   cloud: {
     id: 'cloud',

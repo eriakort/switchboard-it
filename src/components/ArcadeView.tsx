@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
 import {motion} from 'motion/react';
-import {CheckCircle2, Cpu, Database, Layers, Play} from 'lucide-react';
+import {CheckCircle2, Cpu, Database, Headset, Layers, Play} from 'lucide-react';
 import {REAL_LABS} from '../data/realLabs';
 import {GameId, NavigateFn, UserProgress} from '../types';
 import {sound} from '../utils/sound';
@@ -13,6 +13,7 @@ import {DayOneBuilderGame} from './games/DayOneBuilderGame';
 import {OutageResponderGame} from './games/OutageResponderGame';
 import {PacketRouterGame} from './games/PacketRouterGame';
 import {QueryMergeGame} from './games/QueryMergeGame';
+import {TicketQueueGame} from './games/TicketQueueGame';
 
 interface ArcadeViewProps {
   activeGameId: GameId | null;
@@ -40,6 +41,14 @@ const GAME_CATALOG: GameCatalogItem[] = [
     subject: 'Hardware Slots & First Click Flow',
     description:
       'Start here with zero experience: install CPU, RAM, SSD, and NIC onto an animated motherboard, then wire DHCP and DNS to load a webpage.',
+  },
+  {
+    id: 'ticket-queue',
+    tierLabel: 'Day 1–Tier 1 · Help Desk',
+    title: 'Help-Desk Ticket Queue',
+    subject: 'Priority, Next Steps & User Updates',
+    description:
+      'Work a real-feeling morning queue: decide what is urgent, choose the right next step, and write updates people actually understand.',
   },
   {
     id: 'binary-circuit',
@@ -172,6 +181,17 @@ export function ArcadeView({
     );
   }
 
+  if (activeGameId === 'ticket-queue') {
+    return withLab(
+      'ticket-queue',
+      <TicketQueueGame
+        bestScore={progress.highScores['ticket-queue']}
+        onFinishGame={(score, passed) => onFinishGame('ticket-queue', score, passed)}
+        onBack={() => onSelectGame(null)}
+      />
+    );
+  }
+
   if (activeGameId === 'cloud-architect') {
     return withLab(
       'cloud-architect',
@@ -276,6 +296,26 @@ export function ArcadeView({
                     <p className="text-xs font-mono text-slate-400">
                       Build a PC + Trace Your First Web Request
                     </p>
+                  </div>
+                ) : game.id === 'ticket-queue' ? (
+                  <div className="w-full h-52 bg-slate-900 border-b border-slate-800 p-6 flex flex-col justify-between text-white">
+                    <div className="flex items-center justify-between text-xs font-mono text-sky-300">
+                      <span>INCOMING QUEUE</span>
+                      <Headset className="w-5 h-5 text-sky-400" aria-hidden="true" />
+                    </div>
+                    <ul className="space-y-1.5 text-xs font-mono" aria-hidden="true">
+                      {[
+                        ['P1', 'Checkout down for all customers', 'bg-rose-500'],
+                        ['P2', 'CEO laptop offline, meeting at 10', 'bg-amber-500'],
+                        ['P3', 'Floor 3 printer jammed', 'bg-sky-500'],
+                      ].map(([p, text, color]) => (
+                        <li key={p} className="flex items-center gap-2">
+                          <span className={`px-1.5 py-0.5 rounded ${color} text-slate-950 font-bold`}>{p}</span>
+                          <span className="text-slate-300 truncate">{text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-xs font-mono text-slate-400">Triage · Act · Communicate</p>
                   </div>
                 ) : game.id === 'query-merge' ? (
                   <div className="w-full h-52 bg-slate-900 border-b border-slate-800 p-6 flex flex-col justify-between text-white">

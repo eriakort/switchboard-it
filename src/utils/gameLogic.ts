@@ -135,3 +135,26 @@ export function allPossibleStacks(): StackConfig[] {
               stacks.push({waf, cdn, multiAzLb, computeNodes: n, redisCache, readReplica});
   return stacks;
 }
+
+// ---------- Help-Desk Ticket Queue ----------
+
+export const TICKET_PRIORITIES = ['P1', 'P2', 'P3', 'P4'] as const;
+export const TICKET_POINTS = {priority: 100, priorityNear: 40, action: 100, reply: 80} as const;
+/** Share of the maximum score needed to pass the shift. */
+export const TICKET_PASS_RATIO = 0.6;
+
+/** Exact priority scores full points; one level off scores partial points. */
+export function priorityPoints(chosen: string, correct: string): number {
+  const a = TICKET_PRIORITIES.indexOf(chosen as (typeof TICKET_PRIORITIES)[number]);
+  const b = TICKET_PRIORITIES.indexOf(correct as (typeof TICKET_PRIORITIES)[number]);
+  if (a < 0 || b < 0) return 0;
+  if (a === b) return TICKET_POINTS.priority;
+  if (Math.abs(a - b) === 1) return TICKET_POINTS.priorityNear;
+  return 0;
+}
+
+export const ticketMaxScore = (ticketCount: number) =>
+  ticketCount * (TICKET_POINTS.priority + TICKET_POINTS.action + TICKET_POINTS.reply);
+
+export const ticketPassScore = (ticketCount: number) =>
+  Math.ceil(ticketMaxScore(ticketCount) * TICKET_PASS_RATIO);
