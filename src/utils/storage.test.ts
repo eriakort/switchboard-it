@@ -87,6 +87,25 @@ describe('sanitizeProgress', () => {
     expect(result.selectedBackgroundId).toBe('teacher');
   });
 
+  it('keeps only true entries in milestone and lab checks', () => {
+    const result = sanitizeProgress({
+      milestoneChecks: {'cap-support:vm-users': true, 'x:y': false, 'a:b': 'yes', 'c:d': 1},
+      labChecks: ['not', 'a', 'record'],
+    });
+    expect(result.milestoneChecks).toEqual({'cap-support:vm-users': true});
+    expect(result.labChecks).toEqual({});
+  });
+
+  it('round-trips milestone and lab checks through storage', () => {
+    const progress: UserProgress = {
+      ...DEFAULT_PROGRESS,
+      milestoneChecks: {'cap-cloud:ci': true},
+      labChecks: {'outage-responder:running': true},
+    };
+    saveProgress(progress);
+    expect(loadProgress()).toEqual(progress);
+  });
+
   it('never returns an object that shares the defaults (no accidental mutation)', () => {
     const result = sanitizeProgress({});
     expect(result.highScores).not.toBe(DEFAULT_PROGRESS.highScores);

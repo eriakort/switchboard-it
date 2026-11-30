@@ -2,12 +2,14 @@ import {useEffect, useState} from 'react';
 import {
   ArrowRight,
   BookOpen,
+  FolderGit2,
   CheckCircle2,
   Gamepad2,
   RotateCcw,
 } from 'lucide-react';
 import {CURRICULUM_MODULES} from '../data/curriculum';
-import {AppView, CurriculumModule, GameId, TierNumber, TrackId, UserProgress} from '../types';
+import {CAPSTONE_PROJECTS} from '../data/portfolioProjects';
+import {CurriculumModule, NavigateFn, TierNumber, TrackId, UserProgress} from '../types';
 import {sound} from '../utils/sound';
 import {getGameLabel, getTrackLabel} from '../utils/storage';
 import {InteractiveIllustrationDeck} from './AnimatedIllustrations';
@@ -16,7 +18,7 @@ interface RoadmapViewProps {
   initialModuleId?: string | null;
   progress: UserProgress;
   onCompleteModule: (moduleId: string) => void;
-  onNavigate: (view: AppView, gameId?: GameId) => void;
+  onNavigate: NavigateFn;
 }
 
 const TIER_FILTERS: {value: 'all' | TierNumber; label: string}[] = [
@@ -379,6 +381,43 @@ export function RoadmapView({
                 </button>
               )}
             </div>
+
+          {/* Where this lesson gets used in real portfolio work */}
+          {(() => {
+            const uses = CAPSTONE_PROJECTS.flatMap((project) =>
+              project.milestones
+                .filter((m) => m.moduleIds.includes(activeModule.id))
+                .map((m) => ({project, milestone: m}))
+            );
+            if (uses.length === 0) return null;
+            return (
+              <div className="border-t border-slate-100 pt-5 space-y-3">
+                <p className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                  <FolderGit2 className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                  Put it into practice: portfolio milestones that use this lesson
+                </p>
+                <ul className="space-y-2">
+                  {uses.map(({project, milestone}) => (
+                    <li key={`${project.id}:${milestone.id}`}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.click();
+                          onNavigate('guide', undefined, project.id);
+                        }}
+                        className="w-full text-left p-3 rounded-lg border border-slate-200 hover:border-emerald-500 bg-white cursor-pointer"
+                      >
+                        <span className="block text-xs text-slate-500">
+                          {getTrackLabel(project.track)} · {project.title}
+                        </span>
+                        <span className="block text-sm text-slate-800">{milestone.task}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })()}
           </div>
         </div>
       </section>

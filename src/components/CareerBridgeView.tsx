@@ -1,7 +1,7 @@
 import {ArrowRight, CheckCircle2, Compass, Gamepad2, Layers} from 'lucide-react';
 import {CAREER_TRACKS, PRIOR_BACKGROUNDS} from '../data/careerTracks';
 import {CURRICULUM_MODULES} from '../data/curriculum';
-import {AppView, GameId, TrackId, UserProgress} from '../types';
+import {NavigateFn, TrackId, UserProgress} from '../types';
 import {sound} from '../utils/sound';
 import {getGameLabel} from '../utils/storage';
 import {ResilientImage} from './ResilientImage';
@@ -10,7 +10,7 @@ interface CareerBridgeViewProps {
   progress: UserProgress;
   onSelectBackground: (backgroundId: string, trackId: TrackId) => void;
   onSelectTrack: (trackId: TrackId) => void;
-  onNavigate: (view: AppView, gameId?: GameId) => void;
+  onNavigate: NavigateFn;
 }
 
 export function CareerBridgeView({
@@ -174,9 +174,14 @@ export function CareerBridgeView({
                   </h3>
                 </div>
                 <span className="text-xs font-medium text-sky-700 tabular-nums">
-                  {CAREER_TRACKS[activeBackground.primaryTrack].rampMonths}
+                  {CAREER_TRACKS[activeBackground.primaryTrack].studyEstimate}
                 </span>
               </div>
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                The study estimate is our rough guess, not data and not a hiring timeline. It depends on
+                the hours you can put in each week, your background, and your local job market, and job
+                searches take extra time on top.
+              </p>
 
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-slate-700">
@@ -212,7 +217,7 @@ export function CareerBridgeView({
                     {activeTrack.keyTools.join(' · ')}
                   </p>
                   <p className="text-xs text-slate-500 mt-2">
-                    Certs: {activeTrack.starterCerts.join(' · ')}
+                    Certs: {activeTrack.certifications.map((c) => c.name).join(' · ')}
                   </p>
                 </div>
               </div>

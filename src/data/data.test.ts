@@ -7,11 +7,13 @@
 import {describe, expect, it} from 'vitest';
 import {CURRICULUM_MODULES} from './curriculum';
 import {
-  CAPSTONE_PROJECTS,
   CAREER_TRACKS,
+  CERTIFICATIONS_CHECKED_ON,
   INTERVIEW_DRILLS,
   PRIOR_BACKGROUNDS,
 } from './careerTracks';
+import {CAPSTONE_PROJECTS} from './portfolioProjects';
+import {REAL_LABS} from './realLabs';
 import {
   CLOUD_SCENARIOS,
   LOGIC_GATE_CHALLENGES,
@@ -86,11 +88,98 @@ describe('career tracks', () => {
     }
   });
 
-  it('every capstone project has a real track and milestones', () => {
-    for (const p of CAPSTONE_PROJECTS) {
-      expect(TRACK_IDS, p.id).toContain(p.track);
-      expect(p.milestones.length, p.id).toBeGreaterThan(0);
-      expectNonEmpty(p.resumeBullet, `${p.id}.resumeBullet`);
+});
+
+describe('certifications', () => {
+  const allCerts = TRACK_IDS.flatMap((t) => CAREER_TRACKS[t].certifications);
+
+  it('every track lists certifications with an official https link', () => {
+    for (const t of TRACK_IDS) {
+      expect(CAREER_TRACKS[t].certifications.length, t).toBeGreaterThan(0);
+    }
+    for (const c of allCerts) {
+      expectNonEmpty(c.name, 'cert name');
+      expectNonEmpty(c.issuer, `${c.name}.issuer`);
+      expect(c.url, c.name).toMatch(/^https:\/\/[^\s]+$/);
+      expect(['certification', 'course']).toContain(c.kind);
+    }
+  });
+
+  it('has a valid "checked on" date', () => {
+    expect(CERTIFICATIONS_CHECKED_ON).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(Number.isNaN(Date.parse(CERTIFICATIONS_CHECKED_ON))).toBe(false);
+  });
+
+  it('does not recommend certifications known to be retired', () => {
+    // Add to this list when an issuer retires an exam.
+    const retired = [/MS-900/i, /Microsoft 365 Fundamentals/i];
+    for (const c of allCerts) {
+      for (const pattern of retired) expect(c.name, c.name).not.toMatch(pattern);
+    }
+  });
+
+  it('time estimates are labelled as estimates, not promises', () => {
+    for (const t of TRACK_IDS) {
+      expect(CAREER_TRACKS[t].studyEstimate, t).toMatch(/estimate/i);
+      expect(CAREER_TRACKS[t].studyEstimate, t).not.toMatch(/first role|job|hired/i);
+    }
+  });
+});
+
+describe('portfolio projects', () => {
+  const moduleIds = new Set(CURRICULUM_MODULES.map((m) => m.id));
+
+  it('each track has a starter, core and stretch project', () => {
+    for (const t of TRACK_IDS) {
+      const levels = CAPSTONE_PROJECTS.filter((p) => p.track === t).map((p) => p.level);
+      expect(levels.sort(), t).toEqual(['core', 'starter', 'stretch']);
+    }
+  });
+
+  it.each(CAPSTONE_PROJECTS.map((p) => [p.id, p] as const))('%s is well formed', (_id, p) => {
+    expect(TRACK_IDS).toContain(p.track);
+    expectNonEmpty(p.title, `${p.id}.title`);
+    expect(p.milestones.length).toBeGreaterThanOrEqual(2);
+    expectUniqueIds(p.milestones);
+    for (const m of p.milestones) {
+      expectNonEmpty(m.task, `${p.id}/${m.id}.task`);
+      expectNonEmpty(m.evidence, `${p.id}/${m.id}.evidence`);
+      expect(m.moduleIds.length, `${p.id}/${m.id} has no linked lessons`).toBeGreaterThan(0);
+      for (const id of m.moduleIds) expect(moduleIds.has(id), `unknown module "${id}"`).toBe(true);
+    }
+    // Résumé lines are templates the learner fills with their real results.
+    expect(p.resumeTemplate, `${p.id} résumé template needs [placeholders]`).toMatch(/\[[^\]]+\]/);
+  });
+
+  it('every track-specific lesson feeds at least one portfolio milestone', () => {
+    const used = new Set(CAPSTONE_PROJECTS.flatMap((p) => p.milestones.flatMap((m) => m.moduleIds)));
+    const unused = CURRICULUM_MODULES.filter((m) => m.track !== 'all' && !used.has(m.id)).map(
+      (m) => m.id
+    );
+    expect(unused).toEqual([]);
+  });
+});
+
+describe('real-world labs', () => {
+  it('there is exactly one lab per game', () => {
+    expect(Object.keys(REAL_LABS).sort()).toEqual([...GAME_IDS].sort());
+  });
+
+  it.each(Object.values(REAL_LABS).map((l) => [l.gameId, l] as const))('%s is well formed', (key, lab) => {
+    expect(REAL_LABS[key].gameId).toBe(key);
+    expectNonEmpty(lab.title, `${key}.title`);
+    expectNonEmpty(lab.evidence, `${key}.evidence`);
+    expect(lab.steps.length).toBeGreaterThanOrEqual(3);
+    expect(lab.checks.length).toBeGreaterThanOrEqual(3);
+    expect(lab.safety.length, `${key} needs at least one safety note`).toBeGreaterThan(0);
+    expectUniqueIds(lab.steps);
+    expectUniqueIds(lab.checks);
+    for (const step of lab.steps) {
+      expectNonEmpty(step.text, `${key}/${step.id}`);
+      for (const cmd of step.commands ?? []) expectNonEmpty(cmd, `${key}/${step.id} command`);
+    }
+    if (lab.relatedProjectId) {
+      expect(CAPSTONE_PROJECTS.map((p) => p.id)).toContain(lab.relatedProjectId);
     }
   });
 });

@@ -6,7 +6,7 @@ import {CareerBridgeView} from './components/CareerBridgeView';
 import {FieldGuideView} from './components/FieldGuideView';
 import {RoadmapView} from './components/RoadmapView';
 import {StartHereView} from './components/StartHereView';
-import {AppView, GameId, TrackId, UserProgress} from './types';
+import {AppView, GameId, NavigateFn, TrackId, UserProgress} from './types';
 import {sound} from './utils/sound';
 import {
   calculateXp,
@@ -21,6 +21,7 @@ export default function App() {
   const [view, setView] = useState<AppView>('start');
   const [activeGameId, setActiveGameId] = useState<GameId | null>(null);
   const [targetModuleId, setTargetModuleId] = useState<string | null>(null);
+  const [targetProjectId, setTargetProjectId] = useState<string | null>(null);
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
 
   useEffect(() => {
@@ -31,7 +32,7 @@ export default function App() {
   const xp = calculateXp(progress);
   const rank = getMasteryRank(xp);
 
-  const navigate = (nextView: AppView, gameId?: GameId, moduleId?: string) => {
+  const navigate: NavigateFn = (nextView, gameId, targetId) => {
     setView(nextView);
     if (nextView === 'arcade') {
       setActiveGameId(gameId ?? null);
@@ -39,7 +40,10 @@ export default function App() {
       setActiveGameId(null);
     }
     if (nextView === 'roadmap') {
-      setTargetModuleId(moduleId ?? null);
+      setTargetModuleId(targetId ?? null);
+    }
+    if (nextView === 'guide') {
+      setTargetProjectId(targetId ?? null);
     }
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
@@ -95,6 +99,21 @@ export default function App() {
         completedDrills: [...prev.completedDrills, drillId],
       };
     });
+  };
+
+  const toggleIn = (record: Record<string, boolean>, key: string) => {
+    const next = {...record};
+    if (next[key]) delete next[key];
+    else next[key] = true;
+    return next;
+  };
+
+  const handleToggleMilestone = (key: string) => {
+    setProgress((prev) => ({...prev, milestoneChecks: toggleIn(prev.milestoneChecks, key)}));
+  };
+
+  const handleToggleLabCheck = (key: string) => {
+    setProgress((prev) => ({...prev, labChecks: toggleIn(prev.labChecks, key)}));
   };
 
   const handleToggleSound = () => {
@@ -263,12 +282,17 @@ export default function App() {
               progress={progress}
               onSelectGame={setActiveGameId}
               onFinishGame={handleFinishGame}
+              onToggleLabCheck={handleToggleLabCheck}
+              onNavigate={navigate}
             />
           )}
 
           {view === 'guide' && (
             <FieldGuideView
+              initialProjectId={targetProjectId}
               progress={progress}
+              onToggleMilestone={handleToggleMilestone}
+              onNavigate={navigate}
               onCompleteDrill={handleCompleteDrill}
               onResetAllProgress={handleResetAll}
             />

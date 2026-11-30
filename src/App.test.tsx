@@ -82,3 +82,96 @@ describe('App', () => {
     expect(screen.getByRole('button', {name: /sound muted/i})).toBeInTheDocument();
   });
 });
+
+describe('real-world labs', () => {
+  it('each game shows its lab underneath, and lab ticks are saved', () => {
+    const {unmount} = render(<App />);
+    fireEvent.click(primaryNav().getByRole('button', {name: 'IT Arcade'}));
+    fireEvent.click(screen.getAllByRole('button', {name: /launch game/i})[0]);
+
+    expect(screen.getByText(/now do it for real/i)).toBeInTheDocument();
+    const first = screen.getAllByRole('checkbox')[0];
+    expect(first).not.toBeChecked();
+    fireEvent.click(first);
+    expect(first).toBeChecked();
+
+    unmount();
+    render(<App />);
+    fireEvent.click(primaryNav().getByRole('button', {name: 'IT Arcade'}));
+    expect(screen.getAllByText(/real lab:\s*1\/\d/i).length).toBeGreaterThan(0);
+  });
+
+  it('a lab links to its portfolio project in the Field Guide', () => {
+    render(<App />);
+    fireEvent.click(primaryNav().getByRole('button', {name: 'IT Arcade'}));
+    // Outage Responder's lab feeds the IT Support core project
+    const cards = screen.getAllByRole('button', {name: /launch game/i});
+    fireEvent.click(cards[4]);
+    fireEvent.click(screen.getByRole('button', {name: /use it in:/i}));
+    expect(screen.getByRole('tab', {selected: true})).toHaveTextContent(/home lab/i);
+  });
+});
+
+describe('portfolio projects', () => {
+  function openGuide() {
+    fireEvent.click(primaryNav().getByRole('button', {name: 'Field Guide'}));
+  }
+
+  it('offers starter, core and stretch projects for the selected track', () => {
+    render(<App />);
+    openGuide();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      expect.stringMatching(/^Starter/),
+      expect.stringMatching(/^Core/),
+      expect.stringMatching(/^Stretch/),
+    ]);
+  });
+
+  it('saves milestone ticks and only unlocks the résumé template when every milestone is done', () => {
+    const {unmount} = render(<App />);
+    openGuide();
+    const locked = screen.getByRole('button', {name: /finish all milestones to copy/i});
+    expect(locked).toBeDisabled();
+
+    const portfolio = screen.getByRole('region', {name: /build evidence/i});
+    const boxes = within(portfolio).getAllByRole('checkbox');
+    expect(boxes.length).toBeGreaterThanOrEqual(2);
+    boxes.forEach((b) => fireEvent.click(b));
+    expect(screen.getByRole('button', {name: /copy template/i})).toBeEnabled();
+
+    unmount();
+    render(<App />);
+    openGuide();
+    expect(screen.getByRole('button', {name: /copy template/i})).toBeEnabled();
+  });
+
+  it('a roadmap lesson links to the portfolio milestones that use it', () => {
+    render(<App />);
+    fireEvent.click(primaryNav().getByRole('button', {name: 'Skill Roadmap'}));
+    const practice = screen.getByText(/put it into practice/i).closest('div')!;
+    const firstUse = within(practice).getAllByRole('button')[0];
+    const projectTitle = firstUse.querySelector('span')!.textContent!.split(' · ')[1];
+    fireEvent.click(firstUse);
+    expect(screen.getByRole('tab', {selected: true})).toHaveTextContent(projectTitle);
+  });
+});
+
+describe('honest claims', () => {
+  it('shows certification links and the date they were checked', () => {
+    render(<App />);
+    fireEvent.click(primaryNav().getByRole('button', {name: 'Field Guide'}));
+    const links = screen.getAllByRole('link', {name: /opens official page/i});
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) expect(link).toHaveAttribute('href', expect.stringMatching(/^https:\/\//));
+    expect(screen.getByText(/checked against official pages on/i)).toBeInTheDocument();
+  });
+
+  it('labels the Career Bridge time estimate as an estimate', () => {
+    render(<App />);
+    fireEvent.click(primaryNav().getByRole('button', {name: 'Career Bridge'}));
+    // Pick the first background to show the recommendation panel
+    expect(screen.getAllByText(/rough estimate/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/not a hiring timeline/i)).toBeInTheDocument();
+  });
+});
