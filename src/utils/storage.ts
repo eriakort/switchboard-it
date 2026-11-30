@@ -20,20 +20,64 @@ export const DEFAULT_PROGRESS: UserProgress = {
   soundEnabled: true,
 };
 
+const TRACK_IDS: readonly TrackId[] = ['support', 'cloud', 'security', 'data', 'engineering'];
+const WORK_STYLES: readonly UserProgress['workStyle'][] = [
+  'hands-on',
+  'analytical',
+  'protective',
+  'builders',
+];
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+const stringArray = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+
+/**
+ * Rebuilds progress from untrusted saved data (old app versions, manual edits,
+ * corrupted storage). Any field with the wrong shape falls back to its default
+ * instead of crashing the app later (e.g. `.includes` on a non-array).
+ */
+export function sanitizeProgress(raw: unknown): UserProgress {
+  if (!isRecord(raw)) return DEFAULT_PROGRESS;
+
+  const gameIds = Object.keys(DEFAULT_PROGRESS.highScores) as GameId[];
+  const savedScores = isRecord(raw.highScores) ? raw.highScores : {};
+  const highScores = {...DEFAULT_PROGRESS.highScores};
+  for (const id of gameIds) {
+    const value = savedScores[id];
+    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+      highScores[id] = value;
+    }
+  }
+
+  return {
+    selectedBackgroundId:
+      typeof raw.selectedBackgroundId === 'string' ? raw.selectedBackgroundId : null,
+    selectedTrackId: TRACK_IDS.includes(raw.selectedTrackId as TrackId)
+      ? (raw.selectedTrackId as TrackId)
+      : DEFAULT_PROGRESS.selectedTrackId,
+    workStyle: WORK_STYLES.includes(raw.workStyle as UserProgress['workStyle'])
+      ? (raw.workStyle as UserProgress['workStyle'])
+      : DEFAULT_PROGRESS.workStyle,
+    completedModuleIds: stringArray(raw.completedModuleIds),
+    highScores,
+    completedGames: stringArray(raw.completedGames).filter((id): id is GameId =>
+      gameIds.includes(id as GameId)
+    ),
+    completedDrills: stringArray(raw.completedDrills),
+    soundEnabled:
+      typeof raw.soundEnabled === 'boolean' ? raw.soundEnabled : DEFAULT_PROGRESS.soundEnabled,
+  };
+}
+
 export function loadProgress(): UserProgress {
   if (typeof window === 'undefined') return DEFAULT_PROGRESS;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PROGRESS;
-    const parsed = JSON.parse(raw) as Partial<UserProgress>;
-    return {
-      ...DEFAULT_PROGRESS,
-      ...parsed,
-      highScores: {
-        ...DEFAULT_PROGRESS.highScores,
-        ...(parsed.highScores ?? {}),
-      },
-    };
+    return sanitizeProgress(JSON.parse(raw));
   } catch {
     return DEFAULT_PROGRESS;
   }
@@ -50,7 +94,11 @@ export function saveProgress(progress: UserProgress): void {
 
 export function resetProgress(): UserProgress {
   if (typeof window !== 'undefined') {
-    window.localStorage.removeItem(STORAGE_KEY);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
   }
   return DEFAULT_PROGRESS;
 }

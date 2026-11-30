@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {motion} from 'motion/react';
 import {ArrowLeft, CheckCircle2, Cpu, Play, RotateCcw, Zap} from 'lucide-react';
 import {LOGIC_GATE_CHALLENGES} from '../../data/gamesData';
@@ -45,6 +45,26 @@ export function BinaryCircuitGame({
   const [streak, setStreak] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  // Blocks re-submits while the short "correct!" pause runs, so a double-click
+  // can't score twice or skip a round (and run past the end of the round list).
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    },
+    []
+  );
+
+  const scheduleTransition = (fn: () => void, delay: number) => {
+    setIsTransitioning(true);
+    transitionTimer.current = setTimeout(() => {
+      transitionTimer.current = null;
+      fn();
+      setIsTransitioning(false);
+    }, delay);
+  };
 
   const currentByteRound = BYTE_ROUNDS[roundIndex] ?? BYTE_ROUNDS[0];
   const currentGate = LOGIC_GATE_CHALLENGES[roundIndex] ?? LOGIC_GATE_CHALLENGES[0];
@@ -67,6 +87,9 @@ export function BinaryCircuitGame({
 
   const startGame = () => {
     sound.click();
+    if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    transitionTimer.current = null;
+    setIsTransitioning(false);
     setGameState('PLAYING');
     setPhase('bytes');
     setRoundIndex(0);
@@ -91,6 +114,7 @@ export function BinaryCircuitGame({
   };
 
   const submitByteRound = () => {
+    if (isTransitioning) return;
     if (byteDecimal === currentByteRound.targetValue) {
       const earned = 120 + streak * 30;
       const newScore = score + earned;
@@ -100,13 +124,13 @@ export function BinaryCircuitGame({
       setFeedback(`Exact match! +${earned} pts`);
 
       if (roundIndex + 1 < BYTE_ROUNDS.length) {
-        setTimeout(() => {
+        scheduleTransition(() => {
           setRoundIndex((i) => i + 1);
           setBits([0, 0, 0, 0, 0, 0, 0, 0]);
           setFeedback(null);
         }, 550);
       } else {
-        setTimeout(() => {
+        scheduleTransition(() => {
           setPhase('gates');
           setRoundIndex(0);
           setSwitchA(false);
@@ -126,6 +150,7 @@ export function BinaryCircuitGame({
   };
 
   const submitGateRound = () => {
+    if (isTransitioning) return;
     if (gateBOut) {
       const earned = showHint ? 120 : 180 + streak * 30;
       const newScore = score + earned;
@@ -135,7 +160,7 @@ export function BinaryCircuitGame({
       if (roundIndex + 1 < LOGIC_GATE_CHALLENGES.length) {
         sound.success();
         setFeedback(`Circuit energized! +${earned} pts`);
-        setTimeout(() => {
+        scheduleTransition(() => {
           setRoundIndex((i) => i + 1);
           setSwitchA(false);
           setSwitchB(false);
@@ -339,7 +364,8 @@ export function BinaryCircuitGame({
             <button
               type="button"
               onClick={submitByteRound}
-              className="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+              disabled={isTransitioning}
+              className="disabled:opacity-60 disabled:cursor-not-allowed px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
             >
               Submit Byte
             </button>
@@ -644,7 +670,8 @@ export function BinaryCircuitGame({
             <button
               type="button"
               onClick={submitGateRound}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+              disabled={isTransitioning}
+              className="disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2 px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
             >
               <Zap className="w-4 h-4" aria-hidden="true" />
               Verify Circuit Output

@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {motion} from 'motion/react';
 import {
   ArrowLeft,
@@ -138,11 +138,25 @@ export function QueryMergeGame({
   const [feedback, setFeedback] = useState<{ok: boolean; text: string} | null>(
     null
   );
+  // Blocks re-clicks during the pause after a correct query, so a double-click
+  // can't score twice or skip the next challenge.
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    },
+    []
+  );
 
   const currentSql = SQL_CHALLENGES[sqlIdx] ?? SQL_CHALLENGES[0];
 
   const startGame = () => {
     sound.click();
+    if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    transitionTimer.current = null;
+    setIsTransitioning(false);
     setGameState('PLAYING');
     setPhase('sql');
     setSqlIdx(0);
@@ -154,6 +168,7 @@ export function QueryMergeGame({
   };
 
   const handleRunSql = (opt: SqlChallenge['options'][number]) => {
+    if (isTransitioning) return;
     setHighlightedIds(opt.matchedIds);
     if (opt.correct) {
       const pts = 160 + streak * 30;
@@ -163,7 +178,10 @@ export function QueryMergeGame({
       sound.success();
       setFeedback({ok: true, text: `${opt.explanation} (+${pts} pts)`});
 
-      setTimeout(() => {
+      setIsTransitioning(true);
+      transitionTimer.current = setTimeout(() => {
+        transitionTimer.current = null;
+        setIsTransitioning(false);
         if (sqlIdx + 1 < SQL_CHALLENGES.length) {
           setSqlIdx((i) => i + 1);
           setHighlightedIds([]);
@@ -339,7 +357,8 @@ export function QueryMergeGame({
                 key={opt.sql}
                 type="button"
                 onClick={() => handleRunSql(opt)}
-                className="w-full text-left p-4 rounded-xl border border-slate-200 hover:border-sky-600 bg-slate-950 text-sky-200 font-mono text-xs sm:text-sm transition-colors cursor-pointer"
+                disabled={isTransitioning}
+                className="disabled:opacity-60 disabled:cursor-not-allowed w-full text-left p-4 rounded-xl border border-slate-200 hover:border-sky-600 bg-slate-950 text-sky-200 font-mono text-xs sm:text-sm transition-colors cursor-pointer"
               >
                 {opt.sql}
               </button>
