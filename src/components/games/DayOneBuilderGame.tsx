@@ -260,6 +260,7 @@ export function DayOneBuilderGame({
                 />
                 {installedParts.includes('psu') && (
                   <motion.circle
+                    cx={130}
                     cy={92}
                     r="5"
                     fill="#fbbf24"
@@ -281,6 +282,8 @@ export function DayOneBuilderGame({
                 />
                 {installedParts.includes('cpu') && installedParts.includes('ram') && (
                   <motion.circle
+                    cx={395}
+                    cy={72}
                     r="4.5"
                     fill="#38bdf8"
                     animate={{cx: [395, 490, 395], cy: [72, 46, 72]}}
@@ -301,6 +304,8 @@ export function DayOneBuilderGame({
                 />
                 {installedParts.includes('cpu') && installedParts.includes('ssd') && (
                   <motion.circle
+                    cx={490}
+                    cy={138}
                     r="4.5"
                     fill="#10b981"
                     animate={{cx: [490, 395], cy: [138, 112]}}
@@ -521,6 +526,7 @@ export function DayOneBuilderGame({
                 )}
                 {sequenceOrder.length > 0 && (
                   <motion.circle
+                    cx={85}
                     cy={60}
                     r="6"
                     fill="#38bdf8"

@@ -21,7 +21,8 @@ export type GameId =
   | 'packet-router'
   | 'query-merge'
   | 'outage-responder'
-  | 'cloud-architect';
+  | 'cloud-architect'
+  | 'ticket-queue';
 
 export type IllustrationId =
   | 'hardware-bus'
@@ -111,6 +112,7 @@ export interface GameHighScores {
   'query-merge': number;
   'outage-responder': number;
   'cloud-architect': number;
+  'ticket-queue': number;
 }
 
 export interface UserProgress {
@@ -126,6 +128,8 @@ export interface UserProgress {
   milestoneChecks: Record<string, boolean>;
   /** Ticked real-world lab checks, keyed `${gameId}:${checkId}`. */
   labChecks: Record<string, boolean>;
+  /** Interview story drafts, keyed by StoryQuestion id. */
+  stories: Record<string, StoryDraft>;
 }
 
 export interface LogicGateChallenge {
@@ -173,6 +177,22 @@ export interface OutageScenario {
   rootCauseSummary: string;
 }
 
+export type TicketPriority = 'P1' | 'P2' | 'P3' | 'P4';
+
+/** One help-desk ticket: triage it, pick the next action, pick the user update. */
+export interface TicketScenario {
+  id: string;
+  from: string;
+  subject: string;
+  body: string;
+  impact: string;
+  urgency: string;
+  priority: TicketPriority;
+  priorityReason: string;
+  actions: {label: string; best: boolean; feedback: string}[];
+  replies: {text: string; best: boolean; feedback: string}[];
+}
+
 export interface CloudScenario {
   id: string;
   title: string;
@@ -197,7 +217,25 @@ export interface InterviewDrill {
     isStrong: boolean;
     feedback: string;
   }[];
+  /** What a strong answer covers; shown after answering so learners can self-check. */
+  rubric: string[];
   takeaway: string;
+}
+
+/** A common behavioural ("tell me about a time…") interview question. */
+export interface StoryQuestion {
+  id: string;
+  question: string;
+  /** What interviewers for IT roles usually listen for. */
+  listenFor: string;
+}
+
+/** A learner's saved answer, in situation / task / action / result form. */
+export interface StoryDraft {
+  situation: string;
+  task: string;
+  action: string;
+  result: string;
 }
 
 export interface ProjectMilestone {

@@ -1,9 +1,12 @@
 import {ArrowRight, CheckCircle2, Compass, Gamepad2, Layers} from 'lucide-react';
+import heroImg from '../assets/images/hero-it-bridge.webp';
 import {CAREER_TRACKS, PRIOR_BACKGROUNDS} from '../data/careerTracks';
 import {CURRICULUM_MODULES} from '../data/curriculum';
 import {NavigateFn, TrackId, UserProgress} from '../types';
+
+const GAME_COUNT = Object.keys(DEFAULT_PROGRESS.highScores).length;
 import {sound} from '../utils/sound';
-import {getGameLabel} from '../utils/storage';
+import {DEFAULT_PROGRESS, getGameLabel} from '../utils/storage';
 import {ResilientImage} from './ResilientImage';
 
 interface CareerBridgeViewProps {
@@ -69,7 +72,10 @@ export function CareerBridgeView({
 
         <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col">
           <ResilientImage
-            src="/src/assets/images/hero_it_bridge_1796048365128.jpg"
+            src={heroImg}
+            width={1200}
+            height={670}
+            loading="eager"
             alt="Isometric technical bridge connecting foundational workstations to cloud server clusters"
             fallbackTitle="Career-to-IT Architectural Bridge"
             className="w-full h-64 lg:h-full object-cover"
@@ -86,8 +92,8 @@ export function CareerBridgeView({
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Interactive Training</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">6 Playable Games</p>
-          <p className="text-xs text-slate-600 mt-1">Hardware, circuits, SQL/Git, Linux &amp; cloud</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{GAME_COUNT} Playable Games</p>
+          <p className="text-xs text-slate-600 mt-1">Help desk, hardware, circuits, SQL/Git, Linux &amp; cloud</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Career Bridges</p>
@@ -100,7 +106,7 @@ export function CareerBridgeView({
             {progress.completedModuleIds.length} / {CURRICULUM_MODULES.length} Lessons
           </p>
           <p className="text-xs text-slate-600 mt-1">
-            {progress.completedGames.length} / 6 Games mastered
+            {progress.completedGames.length} / {GAME_COUNT} Games mastered
           </p>
         </div>
       </section>

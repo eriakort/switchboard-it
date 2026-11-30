@@ -1,4 +1,5 @@
 import {
+  TicketScenario,
   CloudScenario,
   LogicGateChallenge,
   NetworkPacketTemplate,
@@ -354,5 +355,242 @@ export const CLOUD_SCENARIOS: CloudScenario[] = [
     requiresSecurityWaf: true,
     insight:
       'To hit 99.99% availability at 45k req/s, you need edge protection (WAF + CDN), Multi-AZ Load Balancing, sufficient Compute replicas, Redis Caching, AND a Database Read Replica.',
+  },
+];
+
+/**
+ * Help-Desk Ticket Queue. Priority follows a common impact × urgency matrix:
+ * P1 = high impact and urgent (many people or the business stopped),
+ * P4 = low impact and not urgent. Organisations define these differently;
+ * the game says so.
+ */
+export const TICKET_SCENARIOS: TicketScenario[] = [
+  {
+    id: 'ticket-checkout-down',
+    from: 'Online sales team',
+    subject: 'Checkout failing for every customer since 09:10',
+    body: 'No customer has been able to pay on the website for about 20 minutes. Orders have dropped to zero.',
+    impact: 'High: every customer, and the business is losing sales',
+    urgency: 'High: losing money every minute',
+    priority: 'P1',
+    priorityReason:
+      'Widespread and stopping the business. This is what P1 (critical) is for, and it usually triggers a major-incident process.',
+    actions: [
+      {
+        label:
+          'Confirm it is affecting everyone, declare a major incident and page the on-call engineers now, logging what you know so far.',
+        best: true,
+        feedback: 'Right. Your job at the help desk is fast confirmation and fast escalation, with a clear record.',
+      },
+      {
+        label: 'Ask the customer who reported it to clear their browser cache and try again.',
+        best: false,
+        feedback: 'Fine for one user, but the report says every customer. That points to a server-side problem.',
+      },
+      {
+        label: 'Wait 15 minutes to see whether it recovers by itself.',
+        best: false,
+        feedback: 'Every minute costs sales. Escalate now; you can always stand the incident down if it recovers.',
+      },
+    ],
+    replies: [
+      {
+        text: 'Checkout has been down for all customers since 09:10. Our engineers are working on it now. Next update at 09:45, or sooner if it is fixed.',
+        best: true,
+        feedback: 'Clear: what is broken, since when, who is on it, and when they will hear next.',
+      },
+      {
+        text: 'We are aware of some issues and are investigating.',
+        best: false,
+        feedback: 'Too vague. People need to know the scope and when the next update is coming.',
+      },
+      {
+        text: 'Looks like the payment provider is having problems again, nothing we can do.',
+        best: false,
+        feedback: 'Blames a third party before you know the cause, and leaves the business with no plan.',
+      },
+    ],
+  },
+  {
+    id: 'ticket-ceo-wifi',
+    from: 'Executive assistant',
+    subject: 'CEO\'s laptop won\'t connect to Wi-Fi, board meeting in 20 minutes',
+    body: 'The CEO\'s laptop says "no internet". Everyone else in the office is fine. The board meeting starts in 20 minutes.',
+    impact: 'Low to medium: one person (others are working normally)',
+    urgency: 'High: a fixed deadline in 20 minutes',
+    priority: 'P2',
+    priorityReason:
+      'Only one person is affected, so it is not P1, but the deadline makes it urgent. Many help desks treat this as P2 (high).',
+    actions: [
+      {
+        label:
+          'Get them working first: offer a wired connection, a hotspot or a spare laptop, then troubleshoot the Wi-Fi once the meeting is safe.',
+        best: true,
+        feedback: 'Right. With a hard deadline, a workaround comes first. The root cause can wait 20 minutes.',
+      },
+      {
+        label: 'Reinstall the wireless driver.',
+        best: false,
+        feedback: 'This could work, or it could take longer than the 20 minutes you have. Secure a workaround first.',
+      },
+      {
+        label: 'Book a technician visit for tomorrow morning.',
+        best: false,
+        feedback: 'This misses the deadline completely.',
+      },
+    ],
+    replies: [
+      {
+        text: 'I\'m on my way. In the meantime, please plug into the network cable at the meeting-room desk if there is one. I\'ll have them online before the meeting either way.',
+        best: true,
+        feedback: 'Plain language, an immediate step they can take, and a commitment tied to their deadline.',
+      },
+      {
+        text: 'The laptop is probably failing 802.11 association or not getting a DHCP lease. Try flushing the DNS cache.',
+        best: false,
+        feedback: 'Jargon-heavy, and it puts the work on a stressed person who is not technical.',
+      },
+      {
+        text: 'Ticket logged. Someone will be in touch.',
+        best: false,
+        feedback: 'No timing, no reassurance, and nothing to try. Not what anyone wants 20 minutes before a board meeting.',
+      },
+    ],
+  },
+  {
+    id: 'ticket-phishing-click',
+    from: 'Accounts assistant',
+    subject: 'Clicked a link in an email asking me to "verify my password"',
+    body: 'I clicked the link, then it looked wrong so I closed it. I did not type anything. A colleague got the same email.',
+    impact: 'Potentially high: other people received it too',
+    urgency: 'High: others may still click it',
+    priority: 'P2',
+    priorityReason:
+      'No confirmed compromise yet, but the risk could spread quickly. Treat it as high priority and follow the security process.',
+    actions: [
+      {
+        label:
+          'Thank them, follow the phishing process: report it to security with the email attached, and help find and remove other copies.',
+        best: true,
+        feedback: 'Right. Fast reporting protects everyone, and thanking them keeps people reporting.',
+      },
+      {
+        label: 'Tell them it is fine because they did not type their password, and delete the email.',
+        best: false,
+        feedback: 'Some links are dangerous even without typing anything, and deleting it removes the evidence security needs.',
+      },
+      {
+        label: 'Reset every password in the company straight away.',
+        best: false,
+        feedback: 'Highly disruptive and not targeted. Security decides on resets once they know what happened.',
+      },
+    ],
+    replies: [
+      {
+        text: 'Thank you for reporting this, you did exactly the right thing. Please do not open the link again. Security is looking at it now and may ask you a couple of questions.',
+        best: true,
+        feedback: 'Reassuring, clear about what to do next, and it encourages future reporting.',
+      },
+      {
+        text: 'You really should not click links in emails. Please be more careful.',
+        best: false,
+        feedback: 'Blaming people makes them less likely to report next time, and the help desk depends on reports.',
+      },
+      {
+        text: 'Forwarded to security.',
+        best: false,
+        feedback: 'Accurate but cold, and it does not tell them what to do now.',
+      },
+    ],
+  },
+  {
+    id: 'ticket-printer-jam',
+    from: 'Floor 3 office manager',
+    subject: 'Shared printer on floor 3 is jammed',
+    body: 'The floor 3 printer is showing a paper jam. People are walking down to the floor 2 printer for now.',
+    impact: 'Medium: about 20 people, but there is a workaround',
+    urgency: 'Low to medium: annoying, not blocking',
+    priority: 'P3',
+    priorityReason:
+      'Several people are affected, but the floor 2 printer is a working alternative. That makes it P3 (medium) in most help desks.',
+    actions: [
+      {
+        label: 'Put a sign on it pointing to floor 2, then clear the jam or log it with the printer supplier if it is a hardware fault.',
+        best: true,
+        feedback: 'Right. Make the workaround obvious, then fix or hand off to the right supplier.',
+      },
+      {
+        label: 'Escalate it to the network team.',
+        best: false,
+        feedback: 'A paper jam is not a network problem. Escalating to the wrong team wastes everyone\'s time.',
+      },
+      {
+        label: 'Request a budget for a new printer.',
+        best: false,
+        feedback: 'Too big a response to a single jam. Check whether it is a one-off first.',
+      },
+    ],
+    replies: [
+      {
+        text: 'Thanks. The floor 3 printer is out of action for now; please keep using floor 2. I\'ll update you when it is fixed, hopefully today.',
+        best: true,
+        feedback: 'Confirms the workaround and sets an expectation.',
+      },
+      {
+        text: 'Printers are low priority, we will get to it when we can.',
+        best: false,
+        feedback: 'True that it is lower priority, but this wording makes people feel ignored.',
+      },
+      {
+        text: 'Have you tried turning it off and on again?',
+        best: false,
+        feedback: 'A paper jam needs the paper removed. This sounds dismissive.',
+      },
+    ],
+  },
+  {
+    id: 'ticket-new-starter',
+    from: 'Marketing manager',
+    subject: 'New starter on Monday needs an account and a laptop',
+    body: 'Priya joins the marketing team next Monday. She will need an account, email and a laptop. (Today is Wednesday.)',
+    impact: 'Low: one future user, nothing is broken',
+    urgency: 'Low: due in five days',
+    priority: 'P4',
+    priorityReason:
+      'This is a planned request, not a fault, with plenty of notice. Many help desks handle it as a P4 (low) service request, scheduled to be ready on time.',
+    actions: [
+      {
+        label: 'Check the request is approved, then schedule the account and laptop setup so both are ready by Friday.',
+        best: true,
+        feedback: 'Right. Confirm approval, plan the work, and finish with a buffer before the start date.',
+      },
+      {
+        label: 'Create her account now with admin rights so she can install whatever she needs.',
+        best: false,
+        feedback: 'Giving admin rights by default breaks least privilege. Give the access her role needs.',
+      },
+      {
+        label: 'Do it on Monday morning when she arrives.',
+        best: false,
+        feedback: 'Her first morning would be spent waiting. Planned requests should be ready in advance.',
+      },
+    ],
+    replies: [
+      {
+        text: 'Thanks, request received. Priya\'s account and laptop will be ready by Friday afternoon, and I\'ll send you her login details before then.',
+        best: true,
+        feedback: 'Confirms receipt, gives a date, and says what happens next.',
+      },
+      {
+        text: 'Please raise this through the self-service portal instead.',
+        best: false,
+        feedback: 'If a portal exists, point them to it kindly next time, but do not bounce a valid request.',
+      },
+      {
+        text: 'Noted.',
+        best: false,
+        feedback: 'They still do not know whether it will be ready on Monday.',
+      },
+    ],
   },
 ];

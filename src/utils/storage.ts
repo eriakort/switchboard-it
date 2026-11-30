@@ -1,4 +1,4 @@
-import {GameId, TrackId, UserProgress} from '../types';
+import {GameId, StoryDraft, TrackId, UserProgress} from '../types';
 
 const STORAGE_KEY = 'switchboard_it_progress_v1';
 
@@ -14,12 +14,14 @@ export const DEFAULT_PROGRESS: UserProgress = {
     'query-merge': 0,
     'outage-responder': 0,
     'cloud-architect': 0,
+    'ticket-queue': 0,
   },
   completedGames: [],
   completedDrills: [],
   soundEnabled: true,
   milestoneChecks: {},
   labChecks: {},
+  stories: {},
 };
 
 const TRACK_IDS: readonly TrackId[] = ['support', 'cloud', 'security', 'data', 'engineering'];
@@ -43,6 +45,25 @@ const checkRecord = (v: unknown): Record<string, boolean> => {
   return out;
 };
 
+export const STORY_FIELD_MAX = 2000;
+const STORY_FIELDS = ['situation', 'task', 'action', 'result'] as const;
+
+/** Keeps story drafts whose fields are strings; trims over-long text. */
+const storyRecord = (v: unknown): Record<string, StoryDraft> => {
+  if (!isRecord(v)) return {};
+  const out: Record<string, StoryDraft> = {};
+  for (const [key, draft] of Object.entries(v)) {
+    if (!isRecord(draft)) continue;
+    const clean = {} as StoryDraft;
+    for (const f of STORY_FIELDS) {
+      const value = draft[f];
+      clean[f] = typeof value === 'string' ? value.slice(0, STORY_FIELD_MAX) : '';
+    }
+    if (STORY_FIELDS.some((f) => clean[f].trim() !== '')) out[key] = clean;
+  }
+  return out;
+};
+
 const stringArray = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 
@@ -52,7 +73,7 @@ const stringArray = (v: unknown): string[] =>
  * instead of crashing the app later (e.g. `.includes` on a non-array).
  */
 export function sanitizeProgress(raw: unknown): UserProgress {
-  if (!isRecord(raw)) return {...DEFAULT_PROGRESS, milestoneChecks: {}, labChecks: {}};
+  if (!isRecord(raw)) return {...DEFAULT_PROGRESS, milestoneChecks: {}, labChecks: {}, stories: {}};
 
   const gameIds = Object.keys(DEFAULT_PROGRESS.highScores) as GameId[];
   const savedScores = isRecord(raw.highScores) ? raw.highScores : {};
@@ -83,6 +104,7 @@ export function sanitizeProgress(raw: unknown): UserProgress {
       typeof raw.soundEnabled === 'boolean' ? raw.soundEnabled : DEFAULT_PROGRESS.soundEnabled,
     milestoneChecks: checkRecord(raw.milestoneChecks),
     labChecks: checkRecord(raw.labChecks),
+    stories: storyRecord(raw.stories),
   };
 }
 
@@ -151,6 +173,7 @@ export function getGameLabel(gameId: GameId): string {
     'query-merge': 'Query & Merge Lab',
     'outage-responder': 'Outage Responder',
     'cloud-architect': 'Cloud Architect Sprint',
+    'ticket-queue': 'Help-Desk Ticket Queue',
   };
   return map[gameId];
 }

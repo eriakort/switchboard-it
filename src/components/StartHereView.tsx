@@ -3,7 +3,7 @@ import {ArrowRight, Compass, Gamepad2, Layers} from 'lucide-react';
 import {CURRICULUM_MODULES} from '../data/curriculum';
 import {IllustrationId, NavigateFn, UserProgress} from '../types';
 import {sound} from '../utils/sound';
-import {InteractiveIllustrationDeck} from './AnimatedIllustrations';
+import {IllustrationDeck} from './IllustrationDeck';
 
 interface StartHereViewProps {
   progress: UserProgress;
@@ -270,7 +270,7 @@ export function StartHereView({progress, onNavigate}: StartHereViewProps) {
             ))}
           </div>
 
-          <InteractiveIllustrationDeck id={activePillar} />
+          <IllustrationDeck id={activePillar} />
         </div>
       </section>
 

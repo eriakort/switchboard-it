@@ -1,7 +1,6 @@
 import {
   CareerTrack,
   Certification,
-  InterviewDrill,
   PriorBackground,
   TrackId,
 } from '../types';
@@ -207,7 +206,7 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
       CERT.googleItSupport,
     ],
     keyTools: ['Linux CLI', 'Active Directory / Entra ID', 'DNS & DHCP', 'Bash / PowerShell'],
-    recommendedGame: 'outage-responder',
+    recommendedGame: 'ticket-queue',
   },
   cloud: {
     id: 'cloud',
@@ -290,156 +289,3 @@ export const CAREER_TRACKS: Record<TrackId, CareerTrack> = {
     recommendedGame: 'outage-responder',
   },
 };
-
-export const INTERVIEW_DRILLS: InterviewDrill[] = [
-  {
-    id: 'drill-support-1',
-    track: 'support',
-    level: 'Entry',
-    prompt: 'A remote employee says: "The internet is down—I cannot open our internal billing dashboard." What is your first diagnostic step?',
-    context: 'Evaluates structured troubleshooting (OSI bottom-up / divide-and-conquer) instead of random guessing.',
-    options: [
-      {
-        label: 'Immediately tell them to wipe their laptop and reinstall the operating system.',
-        isStrong: false,
-        feedback: 'Too destructive for step one. Always isolate scope before taking drastic action.',
-      },
-      {
-        label: 'Verify scope: check if other websites load, ping the gateway or test DNS resolution, and verify VPN connection status.',
-        isStrong: true,
-        feedback: 'Strong answer. Separating "local Wi-Fi down" vs "DNS broken" vs "internal VPN/server down" cuts resolution time dramatically.',
-      },
-      {
-        label: 'Escalate the ticket straight to the database engineering team without asking questions.',
-        isStrong: false,
-        feedback: 'Escalating without basic scope checks slows down engineering teams and misses the root cause.',
-      },
-    ],
-    takeaway: 'In every IT interview, narrate your isolation steps: Local device → Network/DNS → VPN → Remote Service.',
-  },
-  {
-    id: 'drill-security-1',
-    track: 'security',
-    level: 'Entry',
-    prompt: 'You spot 400 failed SSH login attempts (Port 22) from an unfamiliar external IP in 3 minutes. What do you recommend?',
-    context: 'Tests basic threat triage, network hardening, and incident containment.',
-    options: [
-      {
-        label: 'Block the offending IP at the firewall, confirm SSH is restricted to VPN/bastion hosts with key-based auth, and check logs for any successful login.',
-        isStrong: true,
-        feedback: 'Complete response: immediate containment, verifying whether breach occurred, and long-term attack-surface reduction.',
-      },
-      {
-        label: 'Ignore it because failed logins mean the password worked.',
-        isStrong: false,
-        feedback: 'Exposing Port 22 to the public internet invites brute-force and credential stuffing attacks.',
-      },
-      {
-        label: 'Shut down the entire production database server for 24 hours.',
-        isStrong: false,
-        feedback: 'Causes an unnecessary business outage before confirming whether the server was even compromised.',
-      },
-    ],
-    takeaway: 'Good security answers balance three phases: Confirm impact, Contain exposure, Harden the entry point.',
-  },
-  {
-    id: 'drill-cloud-1',
-    track: 'cloud',
-    level: 'Mid-Level',
-    prompt: 'Your single-server web app crashes every time a marketing email sends 20,000 users at once. How do you redesign it?',
-    context: 'Assesses understanding of single points of failure, caching, and horizontal scaling.',
-    options: [
-      {
-        label: 'Add a CDN for static assets, put a Multi-AZ Load Balancer in front of auto-scaling app instances, and introduce a Redis cache before the database.',
-        isStrong: true,
-        feedback: 'Textbook resilient architecture. Caching absorbs read spikes while horizontal scaling handles concurrent requests.',
-      },
-      {
-        label: 'Tell marketing to stop sending emails during business hours.',
-        isStrong: false,
-        feedback: 'IT exists to enable business growth safely, not block normal revenue campaigns.',
-      },
-      {
-        label: 'Turn off HTTPS encryption to save CPU cycles.',
-        isStrong: false,
-        feedback: 'Disabling TLS exposes user credentials and breaks modern browser trust.',
-      },
-    ],
-    takeaway: 'Pair every scaling fix with what bottleneck it removes: CDN (bandwidth), Load Balancer (compute), Cache (database reads).',
-  },
-  {
-    id: 'drill-bridge-1',
-    track: 'engineering',
-    level: 'Entry',
-    prompt: 'Hiring Manager: "You spent 6 years outside IT—why should we bet on you over a recent CS graduate?"',
-    context: 'Evaluates how well you frame transferable non-IT experience as an operational asset.',
-    options: [
-      {
-        label: 'Honestly, I have no relevant skills yet, I am just hoping someone gives me a chance to learn from scratch.',
-        isStrong: false,
-        feedback: 'Undersells real professional maturity. Companies value reliability, communication, and domain judgment.',
-      },
-      {
-        label: 'My prior role trained me to stay calm during live escalations, document repeatable processes, and bridge user needs—and I have backed that up by building working troubleshooting and lab projects.',
-        isStrong: true,
-        feedback: 'Ideal framing: pairs proven workplace reliability with tangible technical proof.',
-      },
-      {
-        label: 'Because IT jobs seem easier and pay more than my old industry.',
-        isStrong: false,
-        feedback: 'Signals low curiosity about the craft itself.',
-      },
-    ],
-    takeaway: 'Lead with Transferable Superpower + Concrete Technical Proof (labs, builds, incident drills).',
-  },
-  {
-    id: 'drill-data-1',
-    track: 'data',
-    level: 'Entry',
-    prompt: 'Two executive dashboards show different monthly revenue totals from the same order table. How do you investigate?',
-    context: 'Evaluates SQL reconciliation, join hygiene, and analytical rigor.',
-    options: [
-      {
-        label: 'Pick whichever dashboard looks higher and send it to finance.',
-        isStrong: false,
-        feedback: 'Guessing undermines stakeholder trust in analytics teams.',
-      },
-      {
-        label: 'Inspect the underlying SQL queries for date timezone mismatches, duplicate many-to-many JOIN rows, and cancelled-order filters.',
-        isStrong: true,
-        feedback: 'Spot on: duplicate JOINs and inconsistent status/timezone filters cause most reporting discrepancies.',
-      },
-      {
-        label: 'Drop the database table and rebuild it manually in Excel.',
-        isStrong: false,
-        feedback: 'Destructive and unrepeatable.',
-      },
-    ],
-    takeaway: 'Always trace metric variance from Grain (joins) -> Filters (status/refunds) -> Timezone boundaries.',
-  },
-  {
-    id: 'drill-sre-2',
-    track: 'support',
-    level: 'Mid-Level',
-    prompt: 'After you fix a recurring 3 AM service crash by restarting the server, what should you do next?',
-    context: 'Tests transition from reactive ticket closing to proactive operational engineering.',
-    options: [
-      {
-        label: 'Document the root cause in a runbook, add automated health-check alerts, and file a ticket to fix the memory leak or disk rotation.',
-        isStrong: true,
-        feedback: 'Proactive engineering mindset: turns a manual 3 AM wake-up into permanent reliability.',
-      },
-      {
-        label: 'Set an alarm for 2:55 AM every night to restart it manually.',
-        isStrong: false,
-        feedback: 'Manual toil does not scale and hides underlying defects.',
-      },
-      {
-        label: 'Turn off monitoring alerts so nobody gets paged.',
-        isStrong: false,
-        feedback: 'Hiding outages causes silent customer churn.',
-      },
-    ],
-    takeaway: 'Every manual fix is an opportunity for documentation, monitoring, and automation.',
-  },
-];

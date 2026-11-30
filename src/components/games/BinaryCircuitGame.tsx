@@ -479,6 +479,8 @@ export function BinaryCircuitGame({
                 {/* Animated Voltage Pulses on Energized Paths */}
                 {switchA && (
                   <motion.circle
+                    cx={20}
+                    cy={45}
                     r="4"
                     fill="#38bdf8"
                     animate={{cx: [20, 150, 180], cy: [45, 65, 65]}}
@@ -487,6 +489,8 @@ export function BinaryCircuitGame({
                 )}
                 {switchB && (
                   <motion.circle
+                    cx={20}
+                    cy={105}
                     r="4"
                     fill="#38bdf8"
                     animate={{cx: [20, 150, 180], cy: [105, 85, 85]}}
@@ -495,6 +499,8 @@ export function BinaryCircuitGame({
                 )}
                 {gateAOut && (
                   <motion.circle
+                    cx={260}
+                    cy={75}
                     r="4"
                     fill="#34d399"
                     animate={{cx: [260, 320, 340], cy: [75, 110, 110]}}
@@ -503,6 +509,8 @@ export function BinaryCircuitGame({
                 )}
                 {cSignal && (
                   <motion.circle
+                    cx={260}
+                    cy={175}
                     r="4"
                     fill="#34d399"
                     animate={{cx: [260, 320, 340], cy: [175, 130, 130]}}
@@ -511,6 +519,7 @@ export function BinaryCircuitGame({
                 )}
                 {gateBOut && (
                   <motion.circle
+                    cx={420}
                     cy={120}
                     r="4.5"
                     fill="#10b981"

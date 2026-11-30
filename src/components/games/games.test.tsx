@@ -2,7 +2,7 @@
  * Game flow tests: each game can be played start to finish, and known
  * scoring bugs (double-clicks, repeated submits) stay fixed.
  */
-import {act, fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {BinaryCircuitGame, BYTE_ROUNDS} from './BinaryCircuitGame';
 import {CloudArchitectGame} from './CloudArchitectGame';
@@ -10,12 +10,19 @@ import {GIT_RESCUE_STEPS, QueryMergeGame, SQL_CHALLENGES} from './QueryMergeGame
 import {OutageResponderGame} from './OutageResponderGame';
 import {DayOneBuilderGame} from './DayOneBuilderGame';
 import {PacketRouterGame} from './PacketRouterGame';
-import {CLOUD_SCENARIOS, LOGIC_GATE_CHALLENGES, OUTAGE_SCENARIOS} from '../../data/gamesData';
+import {TicketQueueGame} from './TicketQueueGame';
+import {
+  CLOUD_SCENARIOS,
+  LOGIC_GATE_CHALLENGES,
+  OUTAGE_SCENARIOS,
+  TICKET_SCENARIOS,
+} from '../../data/gamesData';
 import {
   allPossibleStacks,
   checkStack,
   computeStackMetrics,
   evaluateCircuit,
+  ticketMaxScore,
 } from '../../utils/gameLogic';
 
 beforeEach(() => {
@@ -257,5 +264,57 @@ describe.each([
     render(<Game bestScore={0} onFinishGame={vi.fn()} onBack={onBack} />);
     startGame();
     expect(currentScore()).toBe(0);
+  });
+});
+
+// ---------- Help-Desk Ticket Queue ----------
+
+describe('Help-Desk Ticket Queue', () => {
+  const PRIORITY_NAME = {P1: /P1/, P2: /P2/, P3: /P3/, P4: /P4/} as const;
+
+  function play(pickBest: boolean) {
+    for (const t of TICKET_SCENARIOS) {
+      const wrongPriority = t.priority === 'P4' ? 'P1' : 'P4';
+      click(within(screen.getByRole('group', {name: 'Priority'})).getByRole('button', {
+        name: PRIORITY_NAME[pickBest ? t.priority : wrongPriority],
+      }));
+      click(button(/continue/i));
+
+      const action = t.actions.find((a) => a.best === pickBest)!;
+      click(within(screen.getByRole('group', {name: 'Next action'})).getByText(action.label));
+      click(button(/continue/i));
+
+      const reply = t.replies.find((r) => r.best === pickBest)!;
+      click(within(screen.getByRole('group', {name: 'User update'})).getByText(reply.text, {exact: false}));
+      click(button(/next ticket|finish shift/i));
+    }
+  }
+
+  it('a perfect shift scores the maximum and passes', () => {
+    const onFinishGame = vi.fn();
+    render(<TicketQueueGame bestScore={0} onFinishGame={onFinishGame} onBack={vi.fn()} />);
+    startGame();
+    play(true);
+    expect(onFinishGame).toHaveBeenCalledWith(ticketMaxScore(TICKET_SCENARIOS.length), true);
+  });
+
+  it('a poor shift finishes but does not pass', () => {
+    const onFinishGame = vi.fn();
+    render(<TicketQueueGame bestScore={0} onFinishGame={onFinishGame} onBack={vi.fn()} />);
+    startGame();
+    play(false);
+    expect(onFinishGame).toHaveBeenCalledWith(expect.any(Number), false);
+    expect(screen.getByText(/points needed to master it/i)).toBeInTheDocument();
+  });
+
+  it('clicking an answer twice scores it once', () => {
+    render(<TicketQueueGame bestScore={0} onFinishGame={vi.fn()} onBack={vi.fn()} />);
+    startGame();
+    const p = within(screen.getByRole('group', {name: 'Priority'})).getByRole('button', {
+      name: PRIORITY_NAME[TICKET_SCENARIOS[0].priority],
+    });
+    click(p);
+    click(p);
+    expect(currentScore()).toBe(100);
   });
 });

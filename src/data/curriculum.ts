@@ -567,4 +567,389 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     linkedGame: 'query-merge',
     illustrationId: 'data-pipeline',
   },
+  // ───────────── Track depth: IT Support ─────────────
+  {
+    id: 't1-helpdesk-tickets',
+    tier: 1,
+    tierLabel: 'Tier 1 · Foundations',
+    track: 'support',
+    title: 'Tickets, Priority & Updates People Understand',
+    durationMinutes: 15,
+    summary:
+      'Most help-desk work happens in a ticket queue. Learn the difference between incidents and requests, how priority is set, and how to write updates that calm people down.',
+    mentalModel:
+      'A help desk works like a hospital triage desk: the person who arrived first is not always seen first. Whoever is most affected and most time-critical goes first, and everyone waiting is told what happens next.',
+    keyConcepts: [
+      'Incident (something broke) vs service request (something new is needed)',
+      'Priority = impact (how many, how badly) × urgency (how soon it hurts)',
+      'First-response time and resolution time, often written into service-level agreements (SLAs)',
+      'A good update says what is happening, the next step, and when they will hear next',
+    ],
+    handsOnSnippet: {
+      label: 'A simple ticket template',
+      code: 'What is wrong:        Cannot open the billing dashboard\nWho is affected:      Just me / my team / everyone\nWhen did it start:    Today, about 09:10\nWhat I already tried: Restarted the browser\nHow urgent:           Invoices due at 12:00\n---\nPriority (set by IT): P2 (one team, time-critical)',
+    },
+    check: {
+      question:
+        'Two tickets arrive. The whole sales team cannot access email. One person cannot print, but another printer works. Which do you work first?',
+      options: [
+        'The email outage: it affects many people and blocks their work',
+        'The printer, because it was reported first',
+        'Whichever looks quicker to fix',
+        'Both are equal priority, so work them in the order received',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Impact and urgency decide the order, not arrival time. The printer has a workaround; the email outage stops a whole team.',
+    },
+    linkedGame: 'ticket-queue',
+  },
+  {
+    id: 't2-identity-accounts',
+    tier: 2,
+    tierLabel: 'Tier 2 · Core Practitioner',
+    track: 'support',
+    title: 'User Accounts, Groups & Safe Password Resets',
+    durationMinutes: 17,
+    summary:
+      'Creating accounts, granting access and resetting passwords are daily support tasks, and favourite targets for attackers who phone the help desk pretending to be someone else.',
+    mentalModel:
+      'Give keys to roles, not to people. A new marketing hire joins the "marketing" group and gets exactly the doors marketing needs. When they leave, you take back one set of keys instead of hunting for dozens.',
+    keyConcepts: [
+      'Grant access through groups or roles, not one person at a time',
+      'Least privilege: only the access the job needs, with no admin rights by default',
+      'Joiners, movers, leavers: access changes when people start, change roles or leave',
+      'Always verify identity before a password reset, even under pressure',
+    ],
+    handsOnSnippet: {
+      label: 'Linux: create a user, add to a group, force a new password at first login',
+      code: '$ sudo useradd -m -s /bin/bash priya\n$ sudo usermod -aG marketing priya\n$ id priya\nuid=1001(priya) gid=1001(priya) groups=1001(priya),1002(marketing)\n$ sudo passwd priya        # set a temporary password\n$ sudo passwd -e priya     # expire it, so she must choose her own',
+    },
+    check: {
+      question:
+        'A caller says they are the finance director, locked out before a board meeting, and cannot do the usual identity check. What do you do?',
+      options: [
+        'Reset it immediately; the director is senior and in a hurry',
+        'Follow the verification process anyway, and offer a fast route such as calling them back on the number in the staff directory',
+        'Ask them to tell you their old password so you can confirm who they are',
+        'Disable the account until they come to the IT desk in person',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Urgency and seniority are classic social-engineering pressure. Verification protects the real director too; a call-back to a known number keeps it fast.',
+    },
+    linkedGame: 'ticket-queue',
+  },
+  {
+    id: 't3-backup-recovery',
+    tier: 3,
+    tierLabel: 'Tier 3 · Specialization',
+    track: 'support',
+    title: 'Backups You Can Actually Restore',
+    durationMinutes: 16,
+    summary:
+      'A backup is only useful if you can restore from it. Learn the common 3-2-1 guideline, how much data loss and downtime a business can accept, and why you test restores.',
+    mentalModel:
+      'A spare key is useless if it does not fit the lock or is kept inside the same house that burned down. Test the key, and keep one somewhere else.',
+    keyConcepts: [
+      '3-2-1 guideline: 3 copies of data, on 2 different types of storage, 1 kept off-site',
+      'RPO (recovery point objective): how much recent data you can afford to lose',
+      'RTO (recovery time objective): how long you can afford to be down',
+      'Test restores regularly, and keep at least one copy attackers cannot change or delete',
+    ],
+    handsOnSnippet: {
+      label: 'Copy a folder to a backup drive, then prove the copy matches',
+      code: '$ rsync -a ~/Documents/ /mnt/backup/Documents/\n$ diff -rq ~/Documents /mnt/backup/Documents && echo "Backup matches"\nBackup matches',
+    },
+    check: {
+      question: 'Backups run every night and report "success". What is the best evidence they actually work?',
+      options: [
+        'The green success message in the backup tool',
+        'A recent test where you restored files and checked they opened correctly',
+        'The backup drive is nearly full, so the data must be there',
+        'Nobody has complained about lost files',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Backups can "succeed" while copying the wrong folders or corrupted files. Only a restore test proves you can recover.',
+    },
+  },
+
+  // ───────────── Track depth: Cloud & DevOps ─────────────
+  {
+    id: 't2-cloud-accounts-cost',
+    tier: 2,
+    tierLabel: 'Tier 2 · Core Practitioner',
+    track: 'cloud',
+    title: 'Cloud Accounts: Shared Responsibility, Regions & Cost',
+    durationMinutes: 17,
+    summary:
+      'Before building anything in the cloud, know who is responsible for what, where your resources live, and how to stop a surprise bill.',
+    mentalModel:
+      'Renting a flat: the landlord keeps the building standing, but locking your door and turning off the heating when you leave are your job. And the meter keeps running whether you are home or not.',
+    keyConcepts: [
+      'Shared responsibility: the provider secures the data centres; you secure what you build on them',
+      'Protect the owner (root) login with MFA and do not use it for daily work',
+      'Regions and availability zones: where resources run, and why spreading them improves resilience',
+      'Pay-as-you-go: budgets, alerts and tags (owner, project, environment) keep costs visible',
+    ],
+    handsOnSnippet: {
+      label: 'Check which identity you are using before you change anything (AWS CLI)',
+      code: '$ aws sts get-caller-identity\n{\n    "UserId": "AIDA…",\n    "Account": "123456789012",\n    "Arn": "arn:aws:iam::123456789012:user/alex-admin"\n}\n# Not the root user: good. Tag everything you create:\n# owner=alex  project=portfolio  env=dev',
+    },
+    check: {
+      question: 'You run a virtual machine on a cloud provider. Who is normally responsible for installing security updates on its operating system?',
+      options: [
+        'The cloud provider, automatically',
+        'You, the customer',
+        'Nobody; cloud machines do not need updates',
+        'Your internet service provider',
+      ],
+      correctIndex: 1,
+      explanation:
+        'With virtual machines (infrastructure as a service), the provider runs the hardware and data centre, but the operating system and everything on it are yours to patch.',
+    },
+    linkedGame: 'cloud-architect',
+  },
+  {
+    id: 't3-containers-cicd',
+    tier: 3,
+    tierLabel: 'Tier 3 · Specialization',
+    track: 'cloud',
+    title: 'Containers & CI/CD Pipelines',
+    durationMinutes: 19,
+    summary:
+      'Containers package an app with everything it needs so it runs the same everywhere. CI/CD pipelines test and ship every change automatically.',
+    mentalModel:
+      'A container is a shipping container: whatever is inside, the cranes, ships and trucks handle it the same way. The pipeline is the port, checking every container before it is loaded.',
+    keyConcepts: [
+      'Image (the packaged recipe) vs container (a running copy of it)',
+      'Image layers are cached: order Dockerfile steps from least to most frequently changed',
+      'Continuous integration: build and test every change automatically',
+      'Continuous delivery: ship tested changes in small steps, with a quick way to roll back',
+    ],
+    handsOnSnippet: {
+      label: 'A small, cache-friendly Dockerfile for a Python app',
+      code: 'FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD ["python", "app.py"]',
+    },
+    check: {
+      question: 'Why does the Dockerfile copy requirements.txt and install dependencies before copying the rest of the code?',
+      options: [
+        'So Docker can reuse the cached dependency layer when only your code changes, making builds faster',
+        'Because Docker requires files to be copied in alphabetical order',
+        'So the container runs with administrator rights',
+        'Because copying in that order encrypts the source code',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Each instruction creates a layer. If requirements.txt has not changed, Docker reuses the installed-dependencies layer and only re-copies your code.',
+    },
+    linkedGame: 'cloud-architect',
+  },
+
+  // ───────────── Track depth: Cybersecurity ─────────────
+  {
+    id: 't2-phishing-social',
+    tier: 2,
+    tierLabel: 'Tier 2 · Core Practitioner',
+    track: 'security',
+    title: 'Phishing & Social Engineering',
+    durationMinutes: 15,
+    summary:
+      'Many attacks target people rather than computers. Learn the warning signs, how to verify safely, and why reporting matters more than blame.',
+    mentalModel:
+      'A con artist does not pick the lock. They phone pretending to be the landlord and ask you to open the door. The defence is to call the landlord back on a number you already have.',
+    keyConcepts: [
+      'Warning signs: urgency, secrecy, unusual requests (gift cards, payment changes), unexpected attachments',
+      'Look-alike sender addresses and links whose real destination differs from the text',
+      'Verify through a separate channel you already trust, never by replying',
+      'Report, do not just delete: others may have received the same message',
+    ],
+    handsOnSnippet: {
+      label: 'Spot the look-alike: what the email shows vs where it really comes from',
+      code: 'Display name: "IT Support"\nFrom:         it-support@examp1e-helpdesk.com   <- "1" instead of "l"\nReply-To:     reset-team@another-domain.example <- replies go elsewhere\nLink text:    https://portal.example.com\nReal target:  http://portal-example.verify-login.example/  <- hover to see',
+    },
+    check: {
+      question: 'Your manager emails asking you to urgently pay a new supplier invoice today. What is the safest way to check it is genuine?',
+      options: [
+        'Reply to the email and ask if it is really them',
+        'Call your manager on the number in the company directory',
+        'Click the invoice link to see if it looks professional',
+        'Forward it to colleagues and ask what they think',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Replying goes to the attacker if the email is fake. A separate channel you already trust is the only reliable check.',
+    },
+    linkedGame: 'ticket-queue',
+  },
+  {
+    id: 't3-security-logs-triage',
+    tier: 3,
+    tierLabel: 'Tier 3 · Specialization',
+    track: 'security',
+    title: 'Security Logs & Alert Triage',
+    durationMinutes: 18,
+    summary:
+      'Security analysts spend much of their day deciding which alerts matter. Learn what to look for in authentication logs and how to triage an alert with evidence.',
+    mentalModel:
+      'A smoke alarm goes off. Before evacuating the building, you check: is it burnt toast, or is there real smoke spreading? You decide fast, and you write down what you saw.',
+    keyConcepts: [
+      'Authentication logs record who logged in, from where, and whether it worked',
+      'A SIEM collects logs from many systems and raises alerts when patterns match',
+      'True positive vs false positive: most alerts turn out to be harmless, so triage quickly',
+      'Triage questions: what happened, to whom, when, is it expected, and what else did that account do?',
+    ],
+    handsOnSnippet: {
+      label: 'Count failed SSH logins by source IP (Ubuntu/Debian with auth.log)',
+      code: '$ sudo grep "Failed password" /var/log/auth.log \\\n    | awk \'{print $(NF-3)}\' | sort | uniq -c | sort -rn | head\n    412 203.0.113.45\n      3 198.51.100.7\n# On systems that only use journald:\n$ sudo journalctl -u ssh --since today | grep "Failed password"',
+    },
+    check: {
+      question:
+        'An alert shows 50 failed logins for one user, then one successful login from a country they have never logged in from. What do you check first?',
+      options: [
+        'Whether that successful login was really the user (travel, VPN?) and what the session did afterwards',
+        'Nothing; the login succeeded, so the password was correct',
+        'Delete the user account to be safe',
+        'Block that entire country permanently',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Many failures followed by a success is a classic sign of a guessed password. Confirm with the user through a trusted channel and look at what the session did.',
+    },
+    linkedGame: 'packet-router',
+  },
+
+  // ───────────── Track depth: Data & Analytics ─────────────
+  {
+    id: 't1-clean-data',
+    tier: 1,
+    tierLabel: 'Tier 1 · Foundations',
+    track: 'data',
+    title: 'From Spreadsheets to Tables: Clean, Consistent Data',
+    durationMinutes: 15,
+    summary:
+      'Analysis is only as good as the data underneath. Learn how databases expect data to be shaped and the messy patterns to fix before you trust any total.',
+    mentalModel:
+      'A spreadsheet is a kitchen counter; a database table is a labelled pantry. In the pantry every jar holds one thing, every label means the same thing, and you can find anything quickly.',
+    keyConcepts: [
+      'One row per thing, one value per cell, one type per column',
+      'A key that uniquely identifies each row (such as order_id)',
+      'Common mess: blanks, duplicates, inconsistent spellings, mixed date formats',
+      'Record every cleaning step so someone else can repeat it',
+    ],
+    handsOnSnippet: {
+      label: 'Find customers entered more than once',
+      code: "SELECT email, COUNT(*) AS copies\nFROM customers\nGROUP BY email\nHAVING COUNT(*) > 1\nORDER BY copies DESC;",
+    },
+    check: {
+      question: 'A date column contains both "03/04/2026" and "2026-04-03". What is the risk?',
+      options: [
+        'None: both are valid dates',
+        '"03/04" can mean 3 April or 4 March depending on the region, so monthly totals may be wrong',
+        'Databases cannot store dates at all',
+        'It only affects how the dates look when printed',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Ambiguous formats silently move records between months. Convert everything to one unambiguous format such as YYYY-MM-DD.',
+    },
+    linkedGame: 'query-merge',
+  },
+  {
+    id: 't3-dashboards-story',
+    tier: 3,
+    tierLabel: 'Tier 3 · Specialization',
+    track: 'data',
+    title: 'Dashboards That Answer a Question',
+    durationMinutes: 17,
+    summary:
+      'A good dashboard answers one question clearly. Learn to choose measures that are not misleading, pick the right chart, and state the caveats.',
+    mentalModel:
+      'A dashboard is a car dashboard, not the engine manual: a few gauges the driver needs right now, each one honest about what it measures.',
+    keyConcepts: [
+      'Start from the decision it supports, then choose the measures',
+      'Median vs average: one huge value can drag an average far from "typical"',
+      'Bar charts should start at zero, or differences look bigger than they are',
+      'Show the data source, date range and known gaps',
+    ],
+    handsOnSnippet: {
+      label: 'Orders and average order value by region',
+      code: 'SELECT region,\n       COUNT(*)              AS orders,\n       ROUND(AVG(total), 2)  AS avg_order\nFROM orders\nGROUP BY region\nORDER BY orders DESC;',
+    },
+    check: {
+      question:
+        'Average order value jumped this month because of one €50,000 order. Which measure better represents a typical order?',
+      options: ['The median order value', 'The maximum order value', 'The sum of all orders', 'The number of orders'],
+      correctIndex: 0,
+      explanation:
+        'The median is the middle value, so one extreme order barely moves it. Report the big order separately.',
+    },
+    linkedGame: 'query-merge',
+  },
+
+  // ───────────── Track depth: Software Engineering ─────────────
+  {
+    id: 't1-programming-basics',
+    tier: 1,
+    tierLabel: 'Tier 1 · Foundations',
+    track: 'engineering',
+    title: 'Programming Basics: Variables, Conditions & Loops',
+    durationMinutes: 18,
+    summary:
+      'Almost every program is built from three ideas: storing values, making decisions, and repeating steps. Learn to read them in a few lines of Python.',
+    mentalModel:
+      'A recipe: ingredients are variables, "if the sauce is too thick, add water" is a condition, and "stir every minute for ten minutes" is a loop.',
+    keyConcepts: [
+      'Variables hold values: numbers, text, lists',
+      'Conditions (if / else) choose what happens next',
+      'Loops (for / while) repeat steps for each item',
+      'Indentation in Python shows which lines belong together',
+    ],
+    handsOnSnippet: {
+      label: 'Total only the orders over 10',
+      code: 'orders = [12.5, 40.0, 7.25]\ntotal = 0\nfor amount in orders:\n    if amount > 10:\n        total += amount\nprint(total)   # 52.5',
+    },
+    check: {
+      question: 'Using the code above, what would it print if orders = [5, 20]?',
+      options: ['25', '20', '5', '0'],
+      correctIndex: 1,
+      explanation: 'Only 20 is greater than 10, so total becomes 20. The 5 is skipped by the condition.',
+    },
+  },
+  {
+    id: 't2-debugging-errors',
+    tier: 2,
+    tierLabel: 'Tier 2 · Core Practitioner',
+    track: 'engineering',
+    title: 'Debugging: Reading Errors & Stack Traces',
+    durationMinutes: 16,
+    summary:
+      'Error messages look scary but usually say exactly what went wrong and where. Learn to read a stack trace and narrow a bug down step by step.',
+    mentalModel:
+      'A stack trace is a trail of footprints leading to where something fell over. Start where it fell (the last line), then follow the footprints back to see how it got there.',
+    keyConcepts: [
+      'In Python, read the last line first: the error type and message',
+      'The lines above show the chain of calls, ending where the error happened',
+      'Reproduce the bug reliably before changing anything',
+      'Change one thing at a time, and add a test that fails before the fix',
+    ],
+    handsOnSnippet: {
+      label: 'A Python stack trace',
+      code: 'Traceback (most recent call last):\n  File "report.py", line 8, in <module>\n    print(average([]))\n  File "report.py", line 3, in average\n    return sum(values) / len(values)\nZeroDivisionError: division by zero',
+    },
+    check: {
+      question: 'Based on the trace above, what is the real cause and a sensible fix?',
+      options: [
+        'average() divides by len(values), which is 0 for an empty list, so handle the empty case',
+        'Python cannot divide numbers, so use a different language',
+        'print() cannot print numbers, so convert the result to text',
+        'Line 8 has a typo in the word "print"',
+      ],
+      correctIndex: 0,
+      explanation:
+        'The last line names the error; the line above it shows where. An empty list has length 0, so check for it before dividing.',
+    },
+  },
 ];
+

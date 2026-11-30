@@ -306,4 +306,51 @@ export const REAL_LABS: Record<GameId, RealLab> = {
       'A short write-up with a simple diagram, the response times you measured, the cost, and your teardown confirmation.',
     relatedProjectId: 'cloud-core-safe-deploy',
   },
+
+  'ticket-queue': {
+    gameId: 'ticket-queue',
+    title: 'Run a real ticket queue with free tools',
+    summary:
+      'Set up a simple ticketing workflow the way a small help desk would, then use it for real requests from your own devices, family or friends.',
+    timeEstimate: '1–2 hrs, then a week of real use',
+    youWillNeed: [
+      'A free GitHub account (GitHub Issues and Projects), or any free ticketing or task tool you prefer',
+      'A few real tech problems to work on: your own, or from friends and family who agree to it',
+    ],
+    safety: [
+      'Use a private repository or board, and never record passwords, account numbers or health details in a ticket.',
+      'Ask people before logging their problems, and remove names before sharing anything publicly.',
+    ],
+    steps: [
+      {
+        id: 'labels',
+        text: 'Create a private repository (or board) called helpdesk. Add priority labels P1 to P4, and type labels such as "incident" and "request".',
+      },
+      {
+        id: 'template',
+        text: 'Write a ticket template so every request captures the same facts: what is wrong, who is affected, when it started, what they already tried, and how urgent it is.',
+      },
+      {
+        id: 'log',
+        text: 'Log at least five real requests over a week. Set a priority for each using impact × urgency, and note the time you first replied.',
+      },
+      {
+        id: 'updates',
+        text: 'For each ticket, write the update you sent in plain language with a next step and a time. Close each one with a short resolution note.',
+      },
+      {
+        id: 'review',
+        text: 'At the end of the week, review the queue: how long first replies took, which priorities you would change, and which problem came up most.',
+      },
+    ],
+    checks: [
+      {id: 'setup', text: 'I set up priority and type labels and a ticket template.'},
+      {id: 'five-tickets', text: 'I logged and prioritised at least five real requests.'},
+      {id: 'updates-sent', text: 'Every ticket has a plain-language update with a next step.'},
+      {id: 'weekly-review', text: 'I wrote a short weekly review of response times and repeat problems.'},
+    ],
+    evidence:
+      'Screenshots of your (anonymised) queue and the weekly review. This is the core of the Personal Help-Desk Log project.',
+    relatedProjectId: 'support-starter-helpdesk-log',
+  },
 };

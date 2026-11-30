@@ -6,12 +6,8 @@
  */
 import {describe, expect, it} from 'vitest';
 import {CURRICULUM_MODULES} from './curriculum';
-import {
-  CAREER_TRACKS,
-  CERTIFICATIONS_CHECKED_ON,
-  INTERVIEW_DRILLS,
-  PRIOR_BACKGROUNDS,
-} from './careerTracks';
+import {CAREER_TRACKS, CERTIFICATIONS_CHECKED_ON, PRIOR_BACKGROUNDS} from './careerTracks';
+import {INTERVIEW_DRILLS, STORY_QUESTIONS} from './interviewPractice';
 import {CAPSTONE_PROJECTS} from './portfolioProjects';
 import {REAL_LABS} from './realLabs';
 import {
@@ -19,6 +15,7 @@ import {
   LOGIC_GATE_CHALLENGES,
   OUTAGE_SCENARIOS,
   PACKET_TEMPLATES,
+  TICKET_SCENARIOS,
 } from './gamesData';
 import {DEFAULT_PROGRESS} from '../utils/storage';
 import {
@@ -53,6 +50,7 @@ describe('unique ids', () => {
     ['PACKET_TEMPLATES', PACKET_TEMPLATES],
     ['OUTAGE_SCENARIOS', OUTAGE_SCENARIOS],
     ['CLOUD_SCENARIOS', CLOUD_SCENARIOS],
+    ['TICKET_SCENARIOS', TICKET_SCENARIOS],
     ['SQL_CHALLENGES', SQL_CHALLENGES],
     ['GIT_RESCUE_STEPS', GIT_RESCUE_STEPS],
     ['HARDWARE_SLOTS', HARDWARE_SLOTS],
@@ -77,6 +75,31 @@ describe('career tracks', () => {
       expect(TRACK_IDS, bg.id).toContain(bg.primaryTrack);
       expect(TRACK_IDS, bg.id).toContain(bg.secondaryTrack);
       expect(bg.primaryTrack, `${bg.id} primary == secondary`).not.toBe(bg.secondaryTrack);
+    }
+  });
+
+  it('every track has at least two interview drills', () => {
+    for (const t of TRACK_IDS) {
+      expect(INTERVIEW_DRILLS.filter((d) => d.track === t).length, t).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('every drill has a self-check rubric and feedback on every option', () => {
+    for (const drill of INTERVIEW_DRILLS) {
+      expect(drill.options.length, drill.id).toBeGreaterThanOrEqual(3);
+      expect(drill.rubric.length, drill.id).toBeGreaterThanOrEqual(3);
+      for (const o of drill.options) expectNonEmpty(o.feedback, `${drill.id} option feedback`);
+      expect(new Set(drill.options.map((o) => o.label)).size, `${drill.id} duplicate options`).toBe(
+        drill.options.length
+      );
+    }
+  });
+
+  it('story questions are unique and say what interviewers listen for', () => {
+    expectUniqueIds(STORY_QUESTIONS);
+    for (const q of STORY_QUESTIONS) {
+      expectNonEmpty(q.question, q.id);
+      expectNonEmpty(q.listenFor, `${q.id}.listenFor`);
     }
   });
 
@@ -277,5 +300,19 @@ describe('PC & Request Builder data', () => {
   it('has hardware clues and an ordered click journey', () => {
     for (const slot of HARDWARE_SLOTS) expectNonEmpty(slot.clue, `${slot.id}.clue`);
     expect(CLICK_SEQUENCE.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('Help-Desk Ticket Queue data', () => {
+  it.each(TICKET_SCENARIOS.map((t) => [t.id, t] as const))('%s is playable', (_id, t) => {
+    expect(['P1', 'P2', 'P3', 'P4']).toContain(t.priority);
+    expectNonEmpty(t.priorityReason, `${t.id}.priorityReason`);
+    expect(t.actions.filter((a) => a.best)).toHaveLength(1);
+    expect(t.replies.filter((r) => r.best)).toHaveLength(1);
+    for (const o of [...t.actions, ...t.replies]) expectNonEmpty(o.feedback, `${t.id} feedback`);
+  });
+
+  it('the shift covers more than one priority level', () => {
+    expect(new Set(TICKET_SCENARIOS.map((t) => t.priority)).size).toBeGreaterThanOrEqual(3);
   });
 });

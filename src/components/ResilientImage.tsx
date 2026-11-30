@@ -6,6 +6,11 @@ interface ResilientImageProps {
   alt: string;
   className?: string;
   fallbackTitle: string;
+  /** Intrinsic size, so the browser reserves space before the image loads. */
+  width?: number;
+  height?: number;
+  /** Images below the fold load lazily by default. */
+  loading?: 'lazy' | 'eager';
 }
 
 export function ResilientImage({
@@ -13,6 +18,9 @@ export function ResilientImage({
   alt,
   className = '',
   fallbackTitle,
+  width,
+  height,
+  loading = 'lazy',
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -33,6 +41,10 @@ export function ResilientImage({
     <img
       src={src}
       alt={alt}
+      width={width}
+      height={height}
+      loading={loading}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

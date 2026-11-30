@@ -24,13 +24,13 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'log-tickets',
         task: 'Log five real support requests as tickets: symptom, who is affected, priority and the time reported.',
         evidence: 'A ticket list (a spreadsheet or GitHub Issues) with five entries.',
-        moduleIds: ['t0-troubleshooting-mindset'],
+        moduleIds: ['t0-troubleshooting-mindset', 't1-helpdesk-tickets'],
       },
       {
         id: 'resolve-tickets',
         task: 'Work each ticket using the troubleshooting steps, writing down what you tried in order and the result.',
         evidence: 'Every ticket has a step-by-step resolution or escalation note.',
-        moduleIds: ['t0-troubleshooting-mindset', 't0-first-click-network', 't0-hardware-anatomy'],
+        moduleIds: ['t0-troubleshooting-mindset', 't0-first-click-network', 't0-hardware-anatomy', 't1-helpdesk-tickets'],
       },
       {
         id: 'user-guide',
@@ -58,7 +58,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'vm-users',
         task: 'Install a Linux server in a virtual machine and create a non-root user with sudo rights.',
         evidence: 'Screenshot or terminal output showing the new user and its groups (`id username`).',
-        moduleIds: ['t0-os-files-permissions', 't1-os-filesystem'],
+        moduleIds: ['t0-os-files-permissions', 't1-os-filesystem', 't2-identity-accounts'],
       },
       {
         id: 'dns-break-fix',
@@ -90,13 +90,13 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'onboard-script',
         task: 'Write a script that creates a user, adds them to the right groups and sets up their home folder.',
         evidence: 'The script in GitHub plus sample output from a test run in your lab VM.',
-        moduleIds: ['t0-os-files-permissions', 't2-linux-cli'],
+        moduleIds: ['t0-os-files-permissions', 't2-linux-cli', 't2-identity-accounts'],
       },
       {
         id: 'offboard-script',
         task: 'Write the reverse: disable the account, remove group access and archive their files.',
         evidence: 'The offboarding script and a test run showing the account can no longer log in.',
-        moduleIds: ['t2-linux-cli', 't3-iam-tls'],
+        moduleIds: ['t2-linux-cli', 't3-iam-tls', 't2-identity-accounts', 't3-backup-recovery'],
       },
       {
         id: 'audit-log',
@@ -125,7 +125,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'dockerfile',
         task: 'Write a Dockerfile for a small web app (any language) and run it locally.',
         evidence: 'Dockerfile in a GitHub repo and a screenshot of the app in your browser.',
-        moduleIds: ['t1-os-filesystem', 't1-internet-dns'],
+        moduleIds: ['t1-os-filesystem', 't1-internet-dns', 't3-containers-cicd'],
       },
       {
         id: 'healthcheck',
@@ -157,7 +157,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'account-safety',
         task: 'Turn on multi-factor authentication for the owner login, create a separate admin identity for daily use, and set a budget alert at a small amount.',
         evidence: 'Screenshots of MFA enabled and the budget alert (hide account numbers).',
-        moduleIds: ['t3-iam-tls'],
+        moduleIds: ['t3-iam-tls', 't2-cloud-accounts-cost'],
       },
       {
         id: 'deploy',
@@ -169,7 +169,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'teardown',
         task: 'Delete every resource, then check the billing page to confirm nothing is still running.',
         evidence: 'A README section: what you deployed, what it cost, and how you tore it down.',
-        moduleIds: ['t4-architecture-tradeoffs'],
+        moduleIds: ['t4-architecture-tradeoffs', 't2-cloud-accounts-cost'],
       },
     ],
     resumeTemplate:
@@ -191,7 +191,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'container',
         task: 'Containerise a sample web API with a health-check endpoint and a clean Dockerfile.',
         evidence: 'Dockerfile and API code in GitHub.',
-        moduleIds: ['t3-api-testing'],
+        moduleIds: ['t3-api-testing', 't3-containers-cicd'],
       },
       {
         id: 'terraform',
@@ -203,7 +203,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'ci',
         task: 'Add a GitHub Actions workflow that lints and tests every pull request.',
         evidence: 'A pull request showing the checks passing (and one where they caught a mistake).',
-        moduleIds: ['t2-git-sql', 't3-api-testing'],
+        moduleIds: ['t2-git-sql', 't3-api-testing', 't3-containers-cicd'],
       },
     ],
     resumeTemplate:
@@ -233,13 +233,13 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'harden',
         task: 'Move to a password manager, enable MFA on the top accounts, and check your email against a breach-notification service.',
         evidence: 'A checklist of controls applied (no account names or passwords).',
-        moduleIds: ['t3-iam-tls', 't2-firewalls-ports'],
+        moduleIds: ['t3-iam-tls', 't2-firewalls-ports', 't2-phishing-social'],
       },
       {
         id: 'writeup',
         task: 'Write a one-page guide a non-technical friend could follow to do the same.',
         evidence: 'The guide, published on your portfolio.',
-        moduleIds: ['t0-troubleshooting-mindset'],
+        moduleIds: ['t0-troubleshooting-mindset', 't2-phishing-social'],
       },
     ],
     resumeTemplate:
@@ -272,7 +272,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'report',
         task: 'List the services listening on your own machine and decide whether each should be.',
         evidence: 'A short findings report: what you saw, what you would change and why.',
-        moduleIds: ['t2-firewalls-ports'],
+        moduleIds: ['t2-firewalls-ports', 't3-security-logs-triage'],
       },
     ],
     resumeTemplate:
@@ -306,7 +306,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'log-triage',
         task: 'Review the authentication logs and summarise failed login attempts by source.',
         evidence: 'A log-triage summary with the commands you used.',
-        moduleIds: ['t2-linux-cli', 't4-observability-sre'],
+        moduleIds: ['t2-linux-cli', 't4-observability-sre', 't3-security-logs-triage'],
       },
     ],
     resumeTemplate:
@@ -329,7 +329,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'load',
         task: 'Download a public dataset (for example from a government open-data portal) and load it into SQLite.',
         evidence: 'The import steps and the dataset source link in a README.',
-        moduleIds: ['t2-git-sql'],
+        moduleIds: ['t2-git-sql', 't1-clean-data'],
       },
       {
         id: 'queries',
@@ -341,7 +341,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'findings',
         task: 'Summarise what you found in a few sentences a manager could act on.',
         evidence: 'A findings section in the README, with the numbers and any caveats about the data.',
-        moduleIds: ['t4-data-pipelines'],
+        moduleIds: ['t4-data-pipelines', 't3-dashboards-story'],
       },
     ],
     resumeTemplate:
@@ -361,19 +361,19 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'profile',
         task: 'Profile the data: missing values, duplicates, odd formats and outliers.',
         evidence: 'A short data-quality report with counts.',
-        moduleIds: ['t2-git-sql', 't4-data-pipelines'],
+        moduleIds: ['t2-git-sql', 't4-data-pipelines', 't1-clean-data'],
       },
       {
         id: 'clean',
         task: 'Clean it with SQL or Python and keep a log of every change and why.',
         evidence: 'The cleaning script and the change log in GitHub.',
-        moduleIds: ['t4-data-pipelines'],
+        moduleIds: ['t4-data-pipelines', 't1-clean-data'],
       },
       {
         id: 'dashboard',
         task: 'Build a dashboard with three to five charts that answer one clear question.',
         evidence: 'A link or screenshots of the dashboard, with the question it answers.',
-        moduleIds: ['t4-data-pipelines'],
+        moduleIds: ['t4-data-pipelines', 't3-dashboards-story'],
       },
     ],
     resumeTemplate:
@@ -427,13 +427,13 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'tool',
         task: 'Pick a repetitive task from your old job and write a script that does it (for example totalling invoices or renaming files).',
         evidence: 'The code in a GitHub repository.',
-        moduleIds: ['t2-git-sql', 't1-os-filesystem'],
+        moduleIds: ['t2-git-sql', 't1-os-filesystem', 't1-programming-basics'],
       },
       {
         id: 'tests',
         task: 'Write at least five unit tests, including bad input.',
         evidence: 'Test output showing them passing.',
-        moduleIds: ['t3-api-testing'],
+        moduleIds: ['t3-api-testing', 't2-debugging-errors'],
       },
       {
         id: 'readme',
@@ -465,7 +465,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'make-change',
         task: 'Fork, branch, make the change and run the project\'s tests locally.',
         evidence: 'Your branch with passing tests.',
-        moduleIds: ['t2-git-sql', 't3-api-testing'],
+        moduleIds: ['t2-git-sql', 't3-api-testing', 't2-debugging-errors'],
       },
       {
         id: 'pull-request',
@@ -497,7 +497,7 @@ export const CAPSTONE_PROJECTS: CapstoneProject[] = [
         id: 'tests',
         task: 'Add unit and integration tests covering auth boundaries and edge cases.',
         evidence: 'Test output and coverage summary.',
-        moduleIds: ['t3-api-testing'],
+        moduleIds: ['t3-api-testing', 't2-debugging-errors'],
       },
       {
         id: 'pr-workflow',
