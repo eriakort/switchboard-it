@@ -1,19 +1,24 @@
-import type {ReactNode} from 'react';
+import {lazy, Suspense, type ReactNode} from 'react';
 import {motion} from 'motion/react';
 import {CheckCircle2, Cpu, Database, Headset, Layers, Play} from 'lucide-react';
+import cloudArchitectImg from '../assets/images/game-cloud-architect.webp';
+import outageResponderImg from '../assets/images/game-outage-responder.webp';
+import packetRouterImg from '../assets/images/game-packet-router.webp';
 import {REAL_LABS} from '../data/realLabs';
 import {GameId, NavigateFn, UserProgress} from '../types';
 import {sound} from '../utils/sound';
 import {labCheckKey} from '../utils/storage';
 import {RealLabPanel} from './RealLabPanel';
 import {ResilientImage} from './ResilientImage';
-import {BinaryCircuitGame} from './games/BinaryCircuitGame';
-import {CloudArchitectGame} from './games/CloudArchitectGame';
-import {DayOneBuilderGame} from './games/DayOneBuilderGame';
-import {OutageResponderGame} from './games/OutageResponderGame';
-import {PacketRouterGame} from './games/PacketRouterGame';
-import {QueryMergeGame} from './games/QueryMergeGame';
-import {TicketQueueGame} from './games/TicketQueueGame';
+
+// Each game is downloaded only when it is opened.
+const BinaryCircuitGame = lazy(() => import('./games/BinaryCircuitGame').then((m) => ({default: m.BinaryCircuitGame})));
+const CloudArchitectGame = lazy(() => import('./games/CloudArchitectGame').then((m) => ({default: m.CloudArchitectGame})));
+const DayOneBuilderGame = lazy(() => import('./games/DayOneBuilderGame').then((m) => ({default: m.DayOneBuilderGame})));
+const OutageResponderGame = lazy(() => import('./games/OutageResponderGame').then((m) => ({default: m.OutageResponderGame})));
+const PacketRouterGame = lazy(() => import('./games/PacketRouterGame').then((m) => ({default: m.PacketRouterGame})));
+const QueryMergeGame = lazy(() => import('./games/QueryMergeGame').then((m) => ({default: m.QueryMergeGame})));
+const TicketQueueGame = lazy(() => import('./games/TicketQueueGame').then((m) => ({default: m.TicketQueueGame})));
 
 interface ArcadeViewProps {
   activeGameId: GameId | null;
@@ -65,7 +70,7 @@ const GAME_CATALOG: GameCatalogItem[] = [
     subject: 'Ports, Subnets & Firewall Defense',
     description:
       'Inspect incoming packet headers across 3 escalating waves—forwarding valid HTTPS/DNS traffic while dropping brute-force & SQLi attacks.',
-    image: '/src/assets/images/game_packet_router_1796048365008.jpg',
+    image: packetRouterImg,
   },
   {
     id: 'query-merge',
@@ -82,7 +87,7 @@ const GAME_CATALOG: GameCatalogItem[] = [
     subject: 'CLI Logs, Disk & Process Triage',
     description:
       'Diagnose live production outages using real Linux commands (cat, df -h, ps aux, ss, systemctl) while watching topology health recover.',
-    image: '/src/assets/images/game_outage_responder_1796048365877.jpg',
+    image: outageResponderImg,
   },
   {
     id: 'cloud-architect',
@@ -91,7 +96,7 @@ const GAME_CATALOG: GameCatalogItem[] = [
     subject: 'High Availability, Cache & FinOps',
     description:
       'Balance CDNs, Multi-AZ load balancers, Redis caches, and read replicas to survive 45k req/s spikes without blowing client budgets.',
-    image: '/src/assets/images/game_cloud_architect_1796048366239.jpg',
+    image: cloudArchitectImg,
   },
 ];
 
@@ -106,7 +111,18 @@ export function ArcadeView({
   // Every game is followed by its "now do it for real" lab.
   const withLab = (gameId: GameId, game: ReactNode) => (
     <div className="space-y-8">
-      {game}
+      <Suspense
+        fallback={
+          <div
+            role="status"
+            className="h-96 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-sm text-slate-500"
+          >
+            Loading game…
+          </div>
+        }
+      >
+        {game}
+      </Suspense>
       <RealLabPanel
         lab={REAL_LABS[gameId]}
         labChecks={progress.labChecks}
@@ -240,6 +256,8 @@ export function ArcadeView({
                     src={game.image}
                     alt={`${game.title} isometric technical artwork`}
                     fallbackTitle={game.title}
+                    width={1200}
+                    height={896}
                     className="w-full h-52 object-cover border-b border-slate-200"
                   />
                 ) : game.id === 'day1-builder' ? (
@@ -256,6 +274,7 @@ export function ArcadeView({
                     >
                       <line x1="50" y1="45" x2="370" y2="45" stroke="#334155" strokeWidth="4" />
                       <motion.circle
+                        cx={50}
                         cy={45}
                         r="6"
                         fill="#38bdf8"
@@ -337,6 +356,8 @@ export function ArcadeView({
                         strokeWidth="3"
                       />
                       <motion.circle
+                        cx={100}
+                        cy={30}
                         r="5.5"
                         fill="#10b981"
                         animate={{cx: [100, 225, 350], cy: [30, 68, 30]}}

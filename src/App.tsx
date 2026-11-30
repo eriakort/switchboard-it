@@ -1,10 +1,6 @@
-import {useEffect, useState} from 'react';
+import {lazy, Suspense, useEffect, useState} from 'react';
 import {MotionConfig} from 'motion/react';
 import {Volume2, VolumeX} from 'lucide-react';
-import {ArcadeView} from './components/ArcadeView';
-import {CareerBridgeView} from './components/CareerBridgeView';
-import {FieldGuideView} from './components/FieldGuideView';
-import {RoadmapView} from './components/RoadmapView';
 import {StartHereView} from './components/StartHereView';
 import {AppView, GameId, NavigateFn, StoryDraft, TrackId, UserProgress} from './types';
 import {sound} from './utils/sound';
@@ -16,6 +12,16 @@ import {
   resetProgress,
   saveProgress,
 } from './utils/storage';
+
+// Pages other than Start Here are downloaded when first opened.
+const ArcadeView = lazy(() => import('./components/ArcadeView').then((m) => ({default: m.ArcadeView})));
+const CareerBridgeView = lazy(() =>
+  import('./components/CareerBridgeView').then((m) => ({default: m.CareerBridgeView}))
+);
+const FieldGuideView = lazy(() =>
+  import('./components/FieldGuideView').then((m) => ({default: m.FieldGuideView}))
+);
+const RoadmapView = lazy(() => import('./components/RoadmapView').then((m) => ({default: m.RoadmapView})));
 
 export default function App() {
   const [view, setView] = useState<AppView>('start');
@@ -258,6 +264,13 @@ export default function App() {
 
         {/* Main Content Container */}
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+          <Suspense
+            fallback={
+              <div role="status" className="py-24 text-center text-sm text-slate-500">
+                Loading…
+              </div>
+            }
+          >
           {view === 'start' && (
             <StartHereView progress={progress} onNavigate={navigate} />
           )}
@@ -302,6 +315,7 @@ export default function App() {
               onResetAllProgress={handleResetAll}
             />
           )}
+          </Suspense>
         </main>
 
         {/* Clean Quiet Footer */}

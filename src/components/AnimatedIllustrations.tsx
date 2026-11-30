@@ -119,6 +119,7 @@ export function HardwareBusAnimation() {
 
           {/* Animated Power Pulse PSU -> CPU */}
           <motion.circle
+            cx={115}
             r="5"
             fill="#38bdf8"
             animate={{cx: [115, 240], opacity: [0.3, 1, 0.3]}}
@@ -132,6 +133,8 @@ export function HardwareBusAnimation() {
 
           {/* Animated Instruction Pulses CPU <-> RAM */}
           <motion.circle
+            cx={305}
+            cy={100}
             r="6"
             fill={modeDetails.accent}
             animate={{
@@ -147,6 +150,8 @@ export function HardwareBusAnimation() {
 
           {/* Animated Storage Pulses SSD -> RAM / CPU */}
           <motion.circle
+            cx={445}
+            cy={202}
             r="5.5"
             fill={mode === 'overload' ? '#f59e0b' : '#38bdf8'}
             animate={{
@@ -218,6 +223,7 @@ export function HardwareBusAnimation() {
           <motion.rect
             x="462"
             y="62"
+            width={0}
             height="12"
             rx="4"
             fill={modeDetails.accent}
@@ -1192,6 +1198,7 @@ export function CloudScaleAnimation() {
 
           {/* Traffic Pulse 1 */}
           <motion.circle
+            cx={95}
             cy={108}
             r="6"
             fill={isScaled ? '#38bdf8' : '#f59e0b'}
@@ -1376,6 +1383,8 @@ export function BinaryBitsAnimation() {
                 />
                 {on && (
                   <motion.circle
+                    cx={x}
+                    cy={4}
                     r="4"
                     fill="#34d399"
                     animate={{cx: [x, x, 320, 320], cy: [4, 32, 32, 64]}}
@@ -1550,6 +1559,8 @@ export function PortsAndSubnetsAnimation() {
 
           {/* Animated Packet Traveling to Selected Door */}
           <motion.circle
+            cx={145}
+            cy={130}
             key={selectedPort}
             r="7"
             fill={current.color}
@@ -2087,6 +2098,7 @@ export function ObservabilityPillarsAnimation() {
             DB Lock Wait (1,880ms)
           </text>
           <motion.rect
+            width={180}
             x="300"
             y="122"
             height="20"

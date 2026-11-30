@@ -1,4 +1,5 @@
 import {ArrowRight, CheckCircle2, Compass, Gamepad2, Layers} from 'lucide-react';
+import heroImg from '../assets/images/hero-it-bridge.webp';
 import {CAREER_TRACKS, PRIOR_BACKGROUNDS} from '../data/careerTracks';
 import {CURRICULUM_MODULES} from '../data/curriculum';
 import {NavigateFn, TrackId, UserProgress} from '../types';
@@ -69,7 +70,10 @@ export function CareerBridgeView({
 
         <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col">
           <ResilientImage
-            src="/src/assets/images/hero_it_bridge_1796048365128.jpg"
+            src={heroImg}
+            width={1200}
+            height={670}
+            loading="eager"
             alt="Isometric technical bridge connecting foundational workstations to cloud server clusters"
             fallbackTitle="Career-to-IT Architectural Bridge"
             className="w-full h-64 lg:h-full object-cover"

@@ -12,7 +12,7 @@ import {CAPSTONE_PROJECTS} from '../data/portfolioProjects';
 import {CurriculumModule, NavigateFn, TierNumber, TrackId, UserProgress} from '../types';
 import {sound} from '../utils/sound';
 import {getGameLabel, getTrackLabel} from '../utils/storage';
-import {InteractiveIllustrationDeck} from './AnimatedIllustrations';
+import {IllustrationDeck} from './IllustrationDeck';
 
 interface RoadmapViewProps {
   initialModuleId?: string | null;
@@ -251,7 +251,7 @@ export function RoadmapView({
 
           {/* Prominent Animated Illustration when available */}
           {activeModule.illustrationId && (
-            <InteractiveIllustrationDeck id={activeModule.illustrationId} />
+            <IllustrationDeck id={activeModule.illustrationId} />
           )}
 
           {/* Mental Model Callout */}

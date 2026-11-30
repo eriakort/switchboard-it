@@ -254,6 +254,7 @@ export function CloudArchitectGame({
 
                 {/* Animated Traffic Pulse: Edge -> Compute */}
                 <motion.circle
+                  cx={110}
                   cy={130}
                   r="4.5"
                   fill={stack.cdn ? '#34d399' : '#38bdf8'}
@@ -268,6 +269,8 @@ export function CloudArchitectGame({
                 {/* Animated Traffic Pulse: Compute -> Redis Cache (when enabled) */}
                 {stack.redisCache && (
                   <motion.circle
+                    cx={415}
+                    cy={130}
                     r="4.5"
                     fill="#34d399"
                     animate={{cx: [415, 475], cy: [130, 86]}}
@@ -277,6 +280,8 @@ export function CloudArchitectGame({
 
                 {/* Animated Traffic Pulse: Compute -> DB */}
                 <motion.circle
+                  cx={415}
+                  cy={130}
                   r="4.5"
                   fill={stack.redisCache || stack.readReplica ? '#38bdf8' : '#f59e0b'}
                   animate={{cx: [415, 475], cy: [130, 182]}}
