@@ -23,7 +23,7 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
           'Ask what else is affected (other websites? colleagues?), then check their connection, VPN status and whether the dashboard\'s name resolves, before changing anything.',
         isStrong: true,
         feedback:
-          'Strong. Scoping first tells you whether it is their device, the network, the VPN or the dashboard itself, so you fix the right thing.',
+          'Scoping first tells you whether it is their device, the network, the VPN or the dashboard itself, so you fix the right thing.',
       },
       {
         label: 'Have them restart their laptop and router, since that fixes most connectivity problems.',
@@ -64,7 +64,7 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
           'Write up what happened, add monitoring that alerts before it crashes, and open a ticket with an owner to find the root cause, such as a memory leak or a full disk.',
         isStrong: true,
         feedback:
-          'Strong. You restored service, made the next failure visible early, and made sure someone owns the actual cause.',
+          'You restored service, made the next failure visible early, and made sure someone owns the actual cause.',
       },
       {
         label: 'Schedule an automatic nightly restart so it never reaches the point of crashing.',
@@ -102,7 +102,7 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
           'Check whether any login succeeded, block or rate-limit the source, confirm SSH only accepts key-based logins from trusted networks, and report it.',
         isStrong: true,
         feedback:
-          'Strong. Checking for a successful login comes first because it changes everything; then you contain it and close the gap.',
+          'Checking for a successful login comes first because it changes everything; then you contain it and close the gap.',
       },
       {
         label: 'Block that IP address at the firewall and close the ticket.',
@@ -143,7 +143,7 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
           'Thank them for reporting it, tell them not to reply or buy anything, check the real sender address and headers, and report it so other copies can be found and blocked.',
         isStrong: true,
         feedback:
-          'Strong. Thanking the reporter encourages people to keep reporting, and searching for other copies protects everyone else.',
+          'Thanking the reporter encourages people to keep reporting, and searching for other copies protects everyone else.',
       },
       {
         label: 'Reply to the sender and ask them to confirm it is really the CEO.',
@@ -186,7 +186,7 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
           'Serve static files from a CDN, put a load balancer in front of several app instances that scale with traffic, and cache frequent reads so the database is not the bottleneck.',
         isStrong: true,
         feedback:
-          'Strong. This removes the single point of failure, scales with demand and protects the database.',
+          'This removes the single point of failure, scales with demand and protects the database.',
       },
       {
         label: 'Move to one much bigger server.',
@@ -225,7 +225,7 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
         label:
           'Break the bill down by service, region and tag to see what grew, look for resources left running, find their owners, then add budget alerts and tagging rules.',
         isStrong: true,
-        feedback: 'Strong. You find the cause with data, avoid breaking anything, and prevent a repeat.',
+        feedback: 'You find the cause with data, avoid breaking anything, and prevent a repeat.',
       },
       {
         label: 'Delete any resources nobody recognises.',
@@ -260,7 +260,7 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
           'Compare the two queries side by side (date ranges and time zones, how cancelled or refunded orders are handled, and whether a join duplicates rows), then agree one definition.',
         isStrong: true,
         feedback:
-          'Strong. These are the usual causes of mismatched totals, and agreeing a definition stops it happening again.',
+          'These are the usual causes of mismatched totals, and agreeing a definition stops it happening again.',
       },
       {
         label: 'Use the finance team\'s number, since they own revenue.',
@@ -293,7 +293,7 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
         label:
           'Ask what decision the report will support, how they define churn and over what period, then check what data exists before building anything.',
         isStrong: true,
-        feedback: 'Strong. A clear question and definition save you from building the wrong report quickly.',
+        feedback: 'A clear question and definition save you from building the wrong report quickly.',
       },
       {
         label: 'Build a dashboard with every customer metric so they have everything they might need.',
@@ -329,7 +329,7 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
           'Name two strengths from my old job with a short example of each, point to the projects I built to prove the technical side, and say what I am learning next.',
         isStrong: true,
         feedback:
-          'Strong. Specific strengths, proof and a plan answer the real question: can you do the job and keep growing?',
+          'Specific strengths, proof and a plan answer the real question: can you do the job and keep growing?',
       },
       {
         label: 'Say I am a fast learner and very passionate about technology.',
@@ -361,7 +361,7 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
         label:
           'Get exact steps, expected vs actual result and the environment (browser, version, account), reproduce it myself, then write a failing test before fixing it.',
         isStrong: true,
-        feedback: 'Strong. Reproducing first means you fix the real bug, and the test stops it coming back.',
+        feedback: 'Reproducing first means you fix the real bug, and the test stops it coming back.',
       },
       {
         label: 'Check recent changes and roll back the latest release.',
