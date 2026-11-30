@@ -1,5 +1,6 @@
 import {ArrowRight, CheckCircle2, Compass, Gamepad2, Layers} from 'lucide-react';
 import {CAREER_TRACKS, PRIOR_BACKGROUNDS} from '../data/careerTracks';
+import {CURRICULUM_MODULES} from '../data/curriculum';
 import {AppView, GameId, TrackId, UserProgress} from '../types';
 import {sound} from '../utils/sound';
 import {getGameLabel} from '../utils/storage';
@@ -30,7 +31,7 @@ export function CareerBridgeView({
         <div className="lg:col-span-6 flex flex-col justify-between bg-white border border-slate-200 rounded-xl p-8">
           <div className="space-y-5">
             <p className="text-xs font-medium text-sky-700 tracking-wide">
-              Career Transition Studio · Introduction to Advanced Mastery
+              Career Transition Studio · Day 1 to Advanced Mastery
             </p>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-tight text-balance">
               Turn your current career experience into an IT advantage.
@@ -61,7 +62,7 @@ export function CareerBridgeView({
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-900 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Layers className="w-4 h-4" aria-hidden="true" />
-              Explore 4-Tier Roadmap
+              Explore Full Roadmap
             </button>
           </div>
         </div>
@@ -80,13 +81,13 @@ export function CareerBridgeView({
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Progressive Path</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">4 Tiers</p>
-          <p className="text-xs text-slate-600 mt-1">Binary basics to production cloud design</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">Day 1 → Tier 4</p>
+          <p className="text-xs text-slate-600 mt-1">Absolute basics to production cloud design</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Interactive Training</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">4 Playable Games</p>
-          <p className="text-xs text-slate-600 mt-1">Circuits, packets, Linux outages & scale</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">5 Playable Games</p>
+          <p className="text-xs text-slate-600 mt-1">Hardware, circuits, packets, Linux &amp; scale</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Career Bridges</p>
@@ -96,10 +97,10 @@ export function CareerBridgeView({
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Your Progress</p>
           <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
-            {progress.completedModuleIds.length} / 12 Lessons
+            {progress.completedModuleIds.length} / {CURRICULUM_MODULES.length} Lessons
           </p>
           <p className="text-xs text-slate-600 mt-1">
-            {progress.completedGames.length} / 4 Games mastered
+            {progress.completedGames.length} / 5 Games mastered
           </p>
         </div>
       </section>

@@ -1,9 +1,11 @@
 import {useEffect, useState} from 'react';
+import {MotionConfig} from 'motion/react';
 import {Volume2, VolumeX} from 'lucide-react';
 import {ArcadeView} from './components/ArcadeView';
 import {CareerBridgeView} from './components/CareerBridgeView';
 import {FieldGuideView} from './components/FieldGuideView';
 import {RoadmapView} from './components/RoadmapView';
+import {StartHereView} from './components/StartHereView';
 import {AppView, GameId, TrackId, UserProgress} from './types';
 import {sound} from './utils/sound';
 import {
@@ -16,7 +18,7 @@ import {
 } from './utils/storage';
 
 export default function App() {
-  const [view, setView] = useState<AppView>('bridge');
+  const [view, setView] = useState<AppView>('start');
   const [activeGameId, setActiveGameId] = useState<GameId | null>(null);
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
 
@@ -106,6 +108,7 @@ export default function App() {
   };
 
   const navItems: {id: AppView; label: string}[] = [
+    {id: 'start', label: 'Start Here'},
     {id: 'bridge', label: 'Career Bridge'},
     {id: 'roadmap', label: 'Skill Roadmap'},
     {id: 'arcade', label: 'IT Arcade'},
@@ -113,165 +116,171 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-element wordmark */}
-          <button
-            type="button"
-            onClick={() => {
-              sound.click();
-              navigate('bridge');
-            }}
-            className="text-lg font-display font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Switchboard IT
-          </button>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+        {/* Strict 3-Zone Top Bar Contract */}
+        <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+            {/* Zone 1: Single-element wordmark */}
+            <button
+              type="button"
+              onClick={() => {
+                sound.click();
+                navigate('start');
+              }}
+              className="text-lg font-display font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Switchboard IT
+            </button>
 
-          {/* Zone 2: 4 concise single-line text nav links */}
+            {/* Zone 2: 5 concise single-line text nav links */}
+            <nav
+              aria-label="Primary Navigation"
+              className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600"
+            >
+              {navItems.map((item) => {
+                const active = view === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      sound.click();
+                      navigate(item.id);
+                    }}
+                    className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+                      active
+                        ? 'text-slate-900 border-sky-600 font-semibold'
+                        : 'border-transparent hover:text-slate-900 hover:border-slate-300'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Zone 3: 1 primary CTA */}
+            <div className="flex items-center shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.click();
+                  navigate('arcade');
+                }}
+                className="px-4 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Play Arcade
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Navigation Strip (visible below md) */}
           <nav
-            aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600"
+            aria-label="Mobile Navigation"
+            className="md:hidden flex items-center justify-around border-t border-slate-100 px-2 py-2 bg-white text-xs font-medium text-slate-600 overflow-x-auto"
           >
-            {navItems.map((item) => {
-              const active = view === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    sound.click();
-                    navigate(item.id);
-                  }}
-                  className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
-                    active
-                      ? 'text-slate-900 border-sky-600 font-semibold'
-                      : 'border-transparent hover:text-slate-900 hover:border-slate-300'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  sound.click();
+                  navigate(item.id);
+                }}
+                className={`px-2 py-1 rounded whitespace-nowrap shrink-0 ${
+                  view === item.id ? 'text-sky-700 font-semibold' : ''
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
+        </header>
 
-          {/* Zone 3: 1 primary CTA */}
-          <div className="flex items-center shrink-0">
+        {/* Workspace Progress & Audio Toolbar */}
+        <div className="bg-slate-100/80 border-b border-slate-200">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+            <div className="flex flex-wrap items-center gap-2 tabular-nums">
+              <span className="font-semibold text-slate-800">{rank}</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono text-sky-700 font-semibold">{xp} XP</span>
+              <span aria-hidden="true">·</span>
+              <span>Focus: {getTrackLabel(progress.selectedTrackId)}</span>
+            </div>
+
             <button
               type="button"
-              onClick={() => {
-                sound.click();
-                navigate('arcade');
-              }}
-              className="px-4 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={handleToggleSound}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Play Arcade
+              {progress.soundEnabled ? (
+                <>
+                  <Volume2 className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+                  Sound On
+                </>
+              ) : (
+                <>
+                  <VolumeX className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                  Sound Muted
+                </>
+              )}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Strip (visible below md) */}
-        <nav
-          aria-label="Mobile Navigation"
-          className="md:hidden flex items-center justify-around border-t border-slate-100 px-2 py-2 bg-white text-xs font-medium text-slate-600"
-        >
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                sound.click();
-                navigate(item.id);
-              }}
-              className={`px-2 py-1 rounded whitespace-nowrap shrink-0 ${
-                view === item.id ? 'text-sky-700 font-semibold' : ''
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-      </header>
+        {/* Main Content Container */}
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+          {view === 'start' && (
+            <StartHereView progress={progress} onNavigate={navigate} />
+          )}
 
-      {/* Workspace Progress & Audio Toolbar (placed below header per layout rules) */}
-      <div className="bg-slate-100/80 border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
-          <div className="flex flex-wrap items-center gap-2 tabular-nums">
-            <span className="font-semibold text-slate-800">{rank}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono text-sky-700 font-semibold">{xp} XP</span>
-            <span aria-hidden="true">·</span>
-            <span>Focus: {getTrackLabel(progress.selectedTrackId)}</span>
+          {view === 'bridge' && (
+            <CareerBridgeView
+              progress={progress}
+              onSelectBackground={handleSelectBackground}
+              onSelectTrack={handleSelectTrack}
+              onNavigate={navigate}
+            />
+          )}
+
+          {view === 'roadmap' && (
+            <RoadmapView
+              progress={progress}
+              onCompleteModule={handleCompleteModule}
+              onNavigate={navigate}
+            />
+          )}
+
+          {view === 'arcade' && (
+            <ArcadeView
+              activeGameId={activeGameId}
+              progress={progress}
+              onSelectGame={setActiveGameId}
+              onFinishGame={handleFinishGame}
+            />
+          )}
+
+          {view === 'guide' && (
+            <FieldGuideView
+              progress={progress}
+              onCompleteDrill={handleCompleteDrill}
+              onResetAllProgress={handleResetAll}
+            />
+          )}
+        </main>
+
+        {/* Clean Quiet Footer */}
+        <footer className="border-t border-slate-200 bg-white mt-auto">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <span>Switchboard IT · Interactive Career-to-IT Learning Studio</span>
+            <span>
+              Modular curriculum &amp; game definitions maintained in{' '}
+              <code className="text-slate-700">src/data/</code>
+            </span>
           </div>
-
-          <button
-            type="button"
-            onClick={handleToggleSound}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {progress.soundEnabled ? (
-              <>
-                <Volume2 className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
-                Sound On
-              </>
-            ) : (
-              <>
-                <VolumeX className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                Sound Muted
-              </>
-            )}
-          </button>
-        </div>
+        </footer>
       </div>
-
-      {/* Main Content Container */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        {view === 'bridge' && (
-          <CareerBridgeView
-            progress={progress}
-            onSelectBackground={handleSelectBackground}
-            onSelectTrack={handleSelectTrack}
-            onNavigate={navigate}
-          />
-        )}
-
-        {view === 'roadmap' && (
-          <RoadmapView
-            progress={progress}
-            onCompleteModule={handleCompleteModule}
-            onNavigate={navigate}
-          />
-        )}
-
-        {view === 'arcade' && (
-          <ArcadeView
-            activeGameId={activeGameId}
-            progress={progress}
-            onSelectGame={setActiveGameId}
-            onFinishGame={handleFinishGame}
-          />
-        )}
-
-        {view === 'guide' && (
-          <FieldGuideView
-            progress={progress}
-            onCompleteDrill={handleCompleteDrill}
-            onResetAllProgress={handleResetAll}
-          />
-        )}
-      </main>
-
-      {/* Clean Quiet Footer */}
-      <footer className="border-t border-slate-200 bg-white mt-auto">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <span>Switchboard IT · Interactive Career-to-IT Learning Studio</span>
-          <span>
-            Modular curriculum &amp; game definitions maintained in{' '}
-            <code className="text-slate-700">src/data/</code>
-          </span>
-        </div>
-      </footer>
-    </div>
+    </MotionConfig>
   );
 }

@@ -1,4 +1,4 @@
-export type AppView = 'bridge' | 'roadmap' | 'arcade' | 'guide';
+export type AppView = 'start' | 'bridge' | 'roadmap' | 'arcade' | 'guide';
 
 export type TrackId =
   | 'support'
@@ -7,13 +7,20 @@ export type TrackId =
   | 'data'
   | 'engineering';
 
-export type TierNumber = 1 | 2 | 3 | 4;
+export type TierNumber = 0 | 1 | 2 | 3 | 4;
 
 export type GameId =
+  | 'day1-builder'
   | 'binary-circuit'
   | 'packet-router'
   | 'outage-responder'
   | 'cloud-architect';
+
+export type IllustrationId =
+  | 'hardware-bus'
+  | 'os-layers'
+  | 'click-journey'
+  | 'troubleshooting-loop';
 
 export interface PriorBackground {
   id: string;
@@ -62,9 +69,11 @@ export interface CurriculumModule {
   };
   check: LessonCheck;
   linkedGame?: GameId;
+  illustrationId?: IllustrationId;
 }
 
 export interface GameHighScores {
+  'day1-builder': number;
   'binary-circuit': number;
   'packet-router': number;
   'outage-responder': number;

@@ -10,6 +10,7 @@ import {CURRICULUM_MODULES} from '../data/curriculum';
 import {AppView, CurriculumModule, GameId, TierNumber, TrackId, UserProgress} from '../types';
 import {sound} from '../utils/sound';
 import {getGameLabel, getTrackLabel} from '../utils/storage';
+import {InteractiveIllustrationDeck} from './AnimatedIllustrations';
 
 interface RoadmapViewProps {
   progress: UserProgress;
@@ -19,7 +20,8 @@ interface RoadmapViewProps {
 
 const TIER_FILTERS: {value: 'all' | TierNumber; label: string}[] = [
   {value: 'all', label: 'All Tiers'},
-  {value: 1, label: 'Tier 1 · Intro'},
+  {value: 0, label: 'Day 1 · Start'},
+  {value: 1, label: 'Tier 1 · Basics'},
   {value: 2, label: 'Tier 2 · Core'},
   {value: 3, label: 'Tier 3 · Specialty'},
   {value: 4, label: 'Tier 4 · Advanced'},
@@ -92,13 +94,13 @@ export function RoadmapView({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-sky-700 mb-1">
-              Structured Curriculum · Introduction to Production Systems
+              Structured Curriculum · Day 1 Orientation to Production Systems
             </p>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
-              4-Tier IT Skill Roadmap
+              IT Skill Roadmap
             </h1>
             <p className="text-sm text-slate-600 mt-1">
-              Progress from fundamental bits and operating systems to real-world cloud architecture. Complete each check to earn mastery XP.
+              Start at Day 1 with zero prior tech background and progress through Tier 4 cloud and architecture mastery.
             </p>
           </div>
           <div className="lg:w-72 shrink-0 bg-slate-50 border border-slate-200 rounded-lg p-4">
@@ -168,7 +170,7 @@ export function RoadmapView({
       {/* Two-Zone Sandbox Layout: Lesson List + Interactive Concept Workspace */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left List */}
-        <div className="lg:col-span-5 space-y-2.5">
+        <div className="lg:col-span-4 space-y-2.5">
           {filteredModules.map((mod, index) => {
             const done = progress.completedModuleIds.includes(mod.id);
             const active = activeModule.id === mod.id;
@@ -185,10 +187,7 @@ export function RoadmapView({
               >
                 <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1">
                   <span>
-                    {String(index + 1).padStart(2, '0')}. {mod.tierLabel} ·{' '}
-                    {mod.track === 'all'
-                      ? 'Core Foundation'
-                      : getTrackLabel(mod.track)}
+                    {String(index + 1).padStart(2, '0')}. {mod.tierLabel}
                   </span>
                   <span className="tabular-nums shrink-0">
                     {done ? 'Completed' : `${mod.durationMinutes} min`}
@@ -211,7 +210,7 @@ export function RoadmapView({
         </div>
 
         {/* Right Interactive Lesson Deck */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
             <div>
               <p className="text-xs text-slate-500">
@@ -235,6 +234,11 @@ export function RoadmapView({
           <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
             {activeModule.summary}
           </p>
+
+          {/* Prominent Animated Illustration when available */}
+          {activeModule.illustrationId && (
+            <InteractiveIllustrationDeck id={activeModule.illustrationId} />
+          )}
 
           {/* Mental Model Callout */}
           <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1.5">

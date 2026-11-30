@@ -1,9 +1,11 @@
-import {CheckCircle2, Cpu, Play} from 'lucide-react';
+import {motion} from 'motion/react';
+import {CheckCircle2, Cpu, Layers, Play} from 'lucide-react';
 import {GameId, UserProgress} from '../types';
 import {sound} from '../utils/sound';
 import {ResilientImage} from './ResilientImage';
 import {BinaryCircuitGame} from './games/BinaryCircuitGame';
 import {CloudArchitectGame} from './games/CloudArchitectGame';
+import {DayOneBuilderGame} from './games/DayOneBuilderGame';
 import {OutageResponderGame} from './games/OutageResponderGame';
 import {PacketRouterGame} from './games/PacketRouterGame';
 
@@ -25,8 +27,16 @@ interface GameCatalogItem {
 
 const GAME_CATALOG: GameCatalogItem[] = [
   {
+    id: 'day1-builder',
+    tierLabel: 'Day 1 · Absolute Beginning',
+    title: 'PC & Request Builder',
+    subject: 'Hardware Slots & First Click Flow',
+    description:
+      'Start here with zero experience: install CPU, RAM, SSD, and NIC onto an animated motherboard, then wire DHCP and DNS to load a webpage.',
+  },
+  {
     id: 'binary-circuit',
-    tierLabel: 'Tier 1 · Introduction',
+    tierLabel: 'Tier 1 · Foundations',
     title: 'Binary & Logic Circuit',
     subject: 'Bits, ASCII & Boolean Gates',
     description:
@@ -67,6 +77,18 @@ export function ArcadeView({
   onSelectGame,
   onFinishGame,
 }: ArcadeViewProps) {
+  if (activeGameId === 'day1-builder') {
+    return (
+      <DayOneBuilderGame
+        bestScore={progress.highScores['day1-builder']}
+        onFinishGame={(score, passed) =>
+          onFinishGame('day1-builder', score, passed)
+        }
+        onBack={() => onSelectGame(null)}
+      />
+    );
+  }
+
   if (activeGameId === 'binary-circuit') {
     return (
       <BinaryCircuitGame
@@ -120,13 +142,13 @@ export function ArcadeView({
       <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-sky-700 mb-1">
-            Interactive Training Games · Learn IT Mechanics by Playing
+            Interactive Training Games · Day 1 Beginner to Cloud Scale
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
             IT Subject Arcade
           </h1>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-            Every game maps directly to a real IT competency—from how CPUs read binary switches to defending firewalls, fixing Linux outages, and scaling cloud systems.
+            Start with PC &amp; Request Builder on Day 1, then advance through binary circuits, packet routing, Linux outage triage, and cloud architecture.
           </p>
         </div>
         <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap">
@@ -152,6 +174,61 @@ export function ArcadeView({
                     fallbackTitle={game.title}
                     className="w-full h-52 object-cover border-b border-slate-200"
                   />
+                ) : game.id === 'day1-builder' ? (
+                  <div className="w-full h-52 bg-slate-900 border-b border-slate-800 p-6 flex flex-col justify-between text-white">
+                    <div className="flex items-center justify-between text-xs font-mono text-sky-300">
+                      <span>DAY 1 HARDWARE &amp; CLICK FLOW</span>
+                      <Layers className="w-5 h-5 text-sky-400" aria-hidden="true" />
+                    </div>
+                    <svg
+                      viewBox="0 0 420 90"
+                      className="w-full h-24"
+                      role="img"
+                      aria-label="Animated Day 1 hardware and network flow preview"
+                    >
+                      <line x1="50" y1="45" x2="370" y2="45" stroke="#334155" strokeWidth="4" />
+                      <motion.circle
+                        cy={45}
+                        r="6"
+                        fill="#38bdf8"
+                        animate={{cx: [50, 370]}}
+                        transition={{duration: 2, repeat: Infinity, ease: 'linear'}}
+                      />
+                      {[
+                        {x: 20, label: 'CPU'},
+                        {x: 120, label: 'RAM'},
+                        {x: 225, label: 'DHCP'},
+                        {x: 330, label: 'DNS'},
+                      ].map((node) => (
+                        <g key={node.label}>
+                          <rect
+                            x={node.x}
+                            y="24"
+                            width="68"
+                            height="42"
+                            rx="8"
+                            fill="#0f172a"
+                            stroke="#38bdf8"
+                            strokeWidth="1.5"
+                          />
+                          <text
+                            x={node.x + 34}
+                            y="49"
+                            textAnchor="middle"
+                            fill="#fff"
+                            fontSize="11"
+                            fontWeight="bold"
+                            fontFamily="monospace"
+                          >
+                            {node.label}
+                          </text>
+                        </g>
+                      ))}
+                    </svg>
+                    <p className="text-xs font-mono text-slate-400">
+                      Build a PC + Trace Your First Web Request
+                    </p>
+                  </div>
                 ) : (
                   <div className="w-full h-52 bg-slate-900 border-b border-slate-800 p-6 flex flex-col justify-between text-white">
                     <div className="flex items-center justify-between text-xs font-mono text-sky-300">

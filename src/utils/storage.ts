@@ -8,6 +8,7 @@ export const DEFAULT_PROGRESS: UserProgress = {
   workStyle: 'hands-on',
   completedModuleIds: [],
   highScores: {
+    'day1-builder': 0,
     'binary-circuit': 0,
     'packet-router': 0,
     'outage-responder': 0,
@@ -61,11 +62,11 @@ export function calculateXp(progress: UserProgress): number {
 }
 
 export function getMasteryRank(xp: number): string {
-  if (xp >= 1800) return 'Principal Systems Architect';
-  if (xp >= 1200) return 'Senior Operations Engineer';
-  if (xp >= 700) return 'Practitioner Specialist';
+  if (xp >= 2100) return 'Principal Systems Architect';
+  if (xp >= 1400) return 'Senior Operations Engineer';
+  if (xp >= 800) return 'Practitioner Specialist';
   if (xp >= 300) return 'Apprentice Technologist';
-  return 'Career Explorer';
+  return 'Day 1 Explorer';
 }
 
 export function getTrackLabel(trackId: TrackId): string {
@@ -81,6 +82,7 @@ export function getTrackLabel(trackId: TrackId): string {
 
 export function getGameLabel(gameId: GameId): string {
   const map: Record<GameId, string> = {
+    'day1-builder': 'PC & Request Builder',
     'binary-circuit': 'Binary & Logic Circuit',
     'packet-router': 'Packet Router',
     'outage-responder': 'Outage Responder',
