@@ -11,6 +11,7 @@ export const DEFAULT_PROGRESS: UserProgress = {
     'day1-builder': 0,
     'binary-circuit': 0,
     'packet-router': 0,
+    'query-merge': 0,
     'outage-responder': 0,
     'cloud-architect': 0,
   },
@@ -62,8 +63,8 @@ export function calculateXp(progress: UserProgress): number {
 }
 
 export function getMasteryRank(xp: number): string {
-  if (xp >= 2100) return 'Principal Systems Architect';
-  if (xp >= 1400) return 'Senior Operations Engineer';
+  if (xp >= 2400) return 'Principal Systems Architect';
+  if (xp >= 1500) return 'Senior Operations Engineer';
   if (xp >= 800) return 'Practitioner Specialist';
   if (xp >= 300) return 'Apprentice Technologist';
   return 'Day 1 Explorer';
@@ -85,6 +86,7 @@ export function getGameLabel(gameId: GameId): string {
     'day1-builder': 'PC & Request Builder',
     'binary-circuit': 'Binary & Logic Circuit',
     'packet-router': 'Packet Router',
+    'query-merge': 'Query & Merge Lab',
     'outage-responder': 'Outage Responder',
     'cloud-architect': 'Cloud Architect Sprint',
   };

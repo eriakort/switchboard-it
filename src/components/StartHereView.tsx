@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {ArrowRight, Compass, Gamepad2, Layers} from 'lucide-react';
+import {CURRICULUM_MODULES} from '../data/curriculum';
 import {AppView, GameId, IllustrationId, UserProgress} from '../types';
 import {sound} from '../utils/sound';
 import {InteractiveIllustrationDeck} from './AnimatedIllustrations';
@@ -62,6 +63,11 @@ const PILLARS: {
 export function StartHereView({progress, onNavigate}: StartHereViewProps) {
   const [activePillar, setActivePillar] = useState<IllustrationId>('hardware-bus');
   const current = PILLARS.find((p) => p.id === activePillar) ?? PILLARS[0];
+
+  const nextModule =
+    CURRICULUM_MODULES.find(
+      (m) => !progress.completedModuleIds.includes(m.id)
+    ) ?? CURRICULUM_MODULES[0];
 
   return (
     <div className="space-y-10">
@@ -143,6 +149,32 @@ export function StartHereView({progress, onNavigate}: StartHereViewProps) {
         </div>
       </section>
 
+      {/* Recommended Next Step Banner */}
+      <section className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium text-sky-700">
+            Up Next in Your Path · {nextModule.tierLabel}
+          </p>
+          <h2 className="text-lg font-bold text-slate-900 mt-0.5">
+            {nextModule.title}
+          </h2>
+          <p className="text-xs text-slate-600 mt-1">
+            {nextModule.summary}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            sound.click();
+            onNavigate('roadmap');
+          }}
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          Continue Lesson ({nextModule.durationMinutes} min)
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+      </section>
+
       {/* The 4 Core IT Career Pillars Explained Simply */}
       <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-100 pb-5">
@@ -163,7 +195,7 @@ export function StartHereView({progress, onNavigate}: StartHereViewProps) {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:text-sky-800 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-            Open Full Day 1–Tier 4 Roadmap ({progress.completedModuleIds.length}/16)
+            Open Full Day 1–Tier 4 Roadmap ({progress.completedModuleIds.length}/{CURRICULUM_MODULES.length})
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>

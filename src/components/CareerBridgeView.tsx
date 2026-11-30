@@ -86,8 +86,8 @@ export function CareerBridgeView({
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Interactive Training</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">5 Playable Games</p>
-          <p className="text-xs text-slate-600 mt-1">Hardware, circuits, packets, Linux &amp; scale</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">6 Playable Games</p>
+          <p className="text-xs text-slate-600 mt-1">Hardware, circuits, SQL/Git, Linux &amp; cloud</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-xs text-slate-500">Career Bridges</p>
@@ -100,7 +100,7 @@ export function CareerBridgeView({
             {progress.completedModuleIds.length} / {CURRICULUM_MODULES.length} Lessons
           </p>
           <p className="text-xs text-slate-600 mt-1">
-            {progress.completedGames.length} / 5 Games mastered
+            {progress.completedGames.length} / 6 Games mastered
           </p>
         </div>
       </section>

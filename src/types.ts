@@ -13,6 +13,7 @@ export type GameId =
   | 'day1-builder'
   | 'binary-circuit'
   | 'packet-router'
+  | 'query-merge'
   | 'outage-responder'
   | 'cloud-architect';
 
@@ -20,7 +21,11 @@ export type IllustrationId =
   | 'hardware-bus'
   | 'os-layers'
   | 'click-journey'
-  | 'troubleshooting-loop';
+  | 'troubleshooting-loop'
+  | 'firewall-shield'
+  | 'git-workflow'
+  | 'tls-handshake'
+  | 'cloud-scale';
 
 export interface PriorBackground {
   id: string;
@@ -76,6 +81,7 @@ export interface GameHighScores {
   'day1-builder': number;
   'binary-circuit': number;
   'packet-router': number;
+  'query-merge': number;
   'outage-responder': number;
   'cloud-architect': number;
 }

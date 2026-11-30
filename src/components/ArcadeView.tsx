@@ -1,5 +1,5 @@
 import {motion} from 'motion/react';
-import {CheckCircle2, Cpu, Layers, Play} from 'lucide-react';
+import {CheckCircle2, Cpu, Database, Layers, Play} from 'lucide-react';
 import {GameId, UserProgress} from '../types';
 import {sound} from '../utils/sound';
 import {ResilientImage} from './ResilientImage';
@@ -8,6 +8,7 @@ import {CloudArchitectGame} from './games/CloudArchitectGame';
 import {DayOneBuilderGame} from './games/DayOneBuilderGame';
 import {OutageResponderGame} from './games/OutageResponderGame';
 import {PacketRouterGame} from './games/PacketRouterGame';
+import {QueryMergeGame} from './games/QueryMergeGame';
 
 interface ArcadeViewProps {
   activeGameId: GameId | null;
@@ -50,6 +51,14 @@ const GAME_CATALOG: GameCatalogItem[] = [
     description:
       'Inspect incoming packet headers across 3 escalating waves—forwarding valid HTTPS/DNS traffic while dropping brute-force & SQLi attacks.',
     image: '/src/assets/images/game_packet_router_1796048365008.jpg',
+  },
+  {
+    id: 'query-merge',
+    tierLabel: 'Tier 2 · Data & Git',
+    title: 'Query & Merge Lab',
+    subject: 'SQL Filtering & Git Branch Releases',
+    description:
+      'Run precision SQL queries against live incident tables, then deploy a safe production configuration fix using Git branches and Pull Requests.',
   },
   {
     id: 'outage-responder',
@@ -113,6 +122,18 @@ export function ArcadeView({
     );
   }
 
+  if (activeGameId === 'query-merge') {
+    return (
+      <QueryMergeGame
+        bestScore={progress.highScores['query-merge']}
+        onFinishGame={(score, passed) =>
+          onFinishGame('query-merge', score, passed)
+        }
+        onBack={() => onSelectGame(null)}
+      />
+    );
+  }
+
   if (activeGameId === 'outage-responder') {
     return (
       <OutageResponderGame
@@ -148,7 +169,7 @@ export function ArcadeView({
             IT Subject Arcade
           </h1>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-            Start with PC &amp; Request Builder on Day 1, then advance through binary circuits, packet routing, Linux outage triage, and cloud architecture.
+            Start with PC &amp; Request Builder on Day 1, then advance through binary circuits, packet routing, SQL &amp; Git workflows, Linux outage triage, and cloud architecture.
           </p>
         </div>
         <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap">
@@ -227,6 +248,39 @@ export function ArcadeView({
                     </svg>
                     <p className="text-xs font-mono text-slate-400">
                       Build a PC + Trace Your First Web Request
+                    </p>
+                  </div>
+                ) : game.id === 'query-merge' ? (
+                  <div className="w-full h-52 bg-slate-900 border-b border-slate-800 p-6 flex flex-col justify-between text-white">
+                    <div className="flex items-center justify-between text-xs font-mono text-sky-300">
+                      <span>SQL QUERIES &amp; GIT MERGE FLOW</span>
+                      <Database className="w-5 h-5 text-sky-400" aria-hidden="true" />
+                    </div>
+                    <svg
+                      viewBox="0 0 420 90"
+                      className="w-full h-24"
+                      role="img"
+                      aria-label="Animated Git branch and merge preview"
+                    >
+                      <line x1="30" y1="30" x2="390" y2="30" stroke="#475569" strokeWidth="3.5" />
+                      <path
+                        d="M 100 30 C 130 30 130 68 165 68 L 285 68 C 320 68 320 30 350 30"
+                        fill="none"
+                        stroke="#38bdf8"
+                        strokeWidth="3"
+                      />
+                      <motion.circle
+                        r="5.5"
+                        fill="#10b981"
+                        animate={{cx: [100, 225, 350], cy: [30, 68, 30]}}
+                        transition={{duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
+                      />
+                      <circle cx="60" cy="30" r="7" fill="#10b981" />
+                      <circle cx="225" cy="68" r="7" fill="#38bdf8" />
+                      <circle cx="360" cy="30" r="8" fill="#10b981" />
+                    </svg>
+                    <p className="text-xs font-mono text-slate-400">
+                      Filter Incident Tables + Ship Safe Pull Requests
                     </p>
                   </div>
                 ) : (

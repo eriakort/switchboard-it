@@ -766,9 +766,524 @@ export function TroubleshootingLoopAnimation() {
   );
 }
 
+/* 5. FIREWALL SHIELD & PACKET FILTER ANIMATION */
+export function FirewallShieldAnimation() {
+  const [trafficMode, setTrafficMode] = useState<'https' | 'ssh' | 'attack'>('https');
+
+  const cfg = {
+    https: {
+      title: 'Port 443 HTTPS (Allowed)',
+      packetLabel: 'TLS 1.3 -> :443',
+      color: '#10b981',
+      allowed: true,
+      caption:
+        'Standard encrypted web traffic on Port 443 matches the public allow-list and passes cleanly to the Web App.',
+    },
+    ssh: {
+      title: 'Port 22 Internal VPN SSH (Allowed)',
+      packetLabel: '10.20.1.5 -> :22',
+      color: '#38bdf8',
+      allowed: true,
+      caption:
+        'Administrative SSH is restricted strictly to the private corporate VPN subnet (10.20.x.x).',
+    },
+    attack: {
+      title: 'Public Port 3306 / Telnet 23 (Dropped)',
+      packetLabel: '203.0.113.8 -> :3306',
+      color: '#ef4444',
+      allowed: false,
+      caption:
+        'Default-deny firewall rules drop external database scans and unencrypted Telnet probes before they ever touch internal servers.',
+    },
+  }[trafficMode];
+
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 text-white space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-mono text-sky-400">
+            EDGE FIREWALL INSPECTION
+          </p>
+          <h3 className="text-lg font-bold mt-0.5">{cfg.title}</h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-800 rounded-lg">
+          {(
+            [
+              {id: 'https', label: 'HTTPS (:443)'},
+              {id: 'ssh', label: 'VPN SSH (:22)'},
+              {id: 'attack', label: 'Public DB Scan'},
+            ] as const
+          ).map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => {
+                sound.click();
+                setTrafficMode(b.id);
+              }}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                trafficMode === b.id
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <svg
+          viewBox="0 0 640 200"
+          className="w-full min-w-[500px] h-auto"
+          role="img"
+          aria-label="Animated firewall rule inspection diagram"
+        >
+          <line x1="110" y1="100" x2="530" y2="100" stroke="#334155" strokeWidth="4" />
+
+          <motion.circle
+            key={trafficMode}
+            cy={100}
+            r="8"
+            fill={cfg.color}
+            animate={
+              cfg.allowed
+                ? {cx: [90, 320, 540]}
+                : {cx: [90, 295, 250], opacity: [1, 1, 0]}
+            }
+            transition={{duration: 1.7, repeat: Infinity, ease: 'easeInOut'}}
+          />
+
+          <rect x="20" y="62" width="120" height="76" rx="10" fill="#0f172a" stroke="#64748b" strokeWidth="2" />
+          <text x="80" y="95" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold" fontFamily="monospace">
+            INCOMING
+          </text>
+          <text x="80" y="114" textAnchor="middle" fill={cfg.color} fontSize="9.5" fontFamily="monospace">
+            {cfg.packetLabel}
+          </text>
+
+          <rect x="245" y="42" width="150" height="116" rx="12" fill="#0c4a6e" stroke={cfg.color} strokeWidth="2.5" />
+          <text x="320" y="84" textAnchor="middle" fill="#fff" fontSize="12.5" fontWeight="bold" fontFamily="monospace">
+            FIREWALL
+          </text>
+          <text x="320" y="106" textAnchor="middle" fill="#bae6fd" fontSize="10" fontFamily="monospace">
+            Default-Deny Rules
+          </text>
+          <text x="320" y="130" textAnchor="middle" fill={cfg.color} fontSize="10.5" fontWeight="bold" fontFamily="monospace">
+            {cfg.allowed ? 'PASS -> FORWARD' : 'DENY -> DROPPED'}
+          </text>
+
+          <rect
+            x="490"
+            y="62"
+            width="130"
+            height="76"
+            rx="10"
+            fill="#0f172a"
+            stroke={cfg.allowed ? '#10b981' : '#475569'}
+            strokeWidth="2"
+          />
+          <text x="555" y="95" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold" fontFamily="monospace">
+            INTERNAL ZONE
+          </text>
+          <text x="555" y="114" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="monospace">
+            {cfg.allowed ? 'Traffic Served' : 'Protected'}
+          </text>
+        </svg>
+      </div>
+
+      <p className="text-sm text-slate-300 leading-relaxed">{cfg.caption}</p>
+    </div>
+  );
+}
+
+/* 6. GIT BRANCHING & SAFE ROLLBACK ANIMATION */
+export function GitWorkflowAnimation() {
+  const [stage, setStage] = useState<'branch' | 'pr' | 'merged'>('pr');
+
+  const info = {
+    branch: {
+      title: '1. Isolated Feature Branch',
+      caption:
+        'Work happens on fix/config-update so main stays stable for teammates and production deployments.',
+    },
+    pr: {
+      title: '2. Pull Request & Automated Checks',
+      caption:
+        'Peers review the exact diff and CI tests verify nothing broke before any code enters main.',
+    },
+    merged: {
+      title: '3. Safe Merge with Clean History',
+      caption:
+        'Approved changes merge into main. If a regression appears later, git revert restores the prior commit cleanly.',
+    },
+  }[stage];
+
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 text-white space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-mono text-sky-400">
+            GIT VERSION CONTROL FLOW
+          </p>
+          <h3 className="text-lg font-bold mt-0.5">{info.title}</h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-800 rounded-lg">
+          {(
+            [
+              {id: 'branch', label: '1. Branch & Commit'},
+              {id: 'pr', label: '2. Pull Request'},
+              {id: 'merged', label: '3. Merge to Main'},
+            ] as const
+          ).map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => {
+                sound.click();
+                setStage(s.id);
+              }}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                stage === s.id
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <svg
+          viewBox="0 0 640 165"
+          className="w-full min-w-[500px] h-auto"
+          role="img"
+          aria-label="Animated Git branching and pull request workflow"
+        >
+          <line x1="40" y1="48" x2="585" y2="48" stroke="#475569" strokeWidth="4" />
+          <path
+            d="M 150 48 C 185 48 185 118 225 118 L 430 118 C 470 118 470 48 515 48"
+            fill="none"
+            stroke="#38bdf8"
+            strokeWidth="3.5"
+          />
+
+          <motion.circle
+            key={stage}
+            r="6"
+            fill={stage === 'merged' ? '#10b981' : '#38bdf8'}
+            animate={
+              stage === 'branch'
+                ? {cx: [150, 290], cy: [48, 118]}
+                : stage === 'pr'
+                  ? {cx: [290, 415], cy: [118, 118]}
+                  : {cx: [415, 535], cy: [118, 48]}
+            }
+            transition={{duration: 1.4, repeat: Infinity, ease: 'easeInOut'}}
+          />
+
+          <circle cx="80" cy="48" r="10" fill="#10b981" />
+          <circle cx="150" cy="48" r="10" fill="#10b981" />
+          <text x="115" y="26" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily="monospace">
+            main (production)
+          </text>
+
+          <circle cx="290" cy="118" r="10" fill="#38bdf8" />
+          <text x="290" y="144" textAnchor="middle" fill="#bae6fd" fontSize="10" fontFamily="monospace">
+            feature commit
+          </text>
+
+          <circle cx="415" cy="118" r="10" fill={stage !== 'branch' ? '#fbbf24' : '#334155'} />
+          <text x="415" y="144" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily="monospace">
+            CI + PR Review
+          </text>
+
+          <circle cx="535" cy="48" r="12" fill={stage === 'merged' ? '#10b981' : '#334155'} />
+          <text x="535" y="26" textAnchor="middle" fill="#6ee7b7" fontSize="10.5" fontFamily="monospace">
+            {stage === 'merged' ? 'MERGED' : 'target: main'}
+          </text>
+        </svg>
+      </div>
+
+      <p className="text-sm text-slate-300 leading-relaxed">{info.caption}</p>
+    </div>
+  );
+}
+
+/* 7. TLS HANDSHAKE & API AUTHORIZATION ANIMATION */
+export function TlsHandshakeAnimation() {
+  const [state, setState] = useState<'valid' | 'expired' | 'forbidden'>('valid');
+
+  const cfg = {
+    valid: {
+      title: 'Valid TLS + Authorized Token (200 OK)',
+      color: '#10b981',
+      status: '200 OK · ENCRYPTED',
+      caption:
+        'Browser verifies the server TLS certificate, negotiates encryption keys, and sends a valid user token—returning data securely.',
+    },
+    expired: {
+      title: 'Expired TLS Certificate (Connection Halted)',
+      color: '#f59e0b',
+      status: 'ERR_CERT_DATE_INVALID',
+      caption:
+        'When a certificate passes its expiration date, browsers stop the handshake immediately to protect users from tampering.',
+    },
+    forbidden: {
+      title: 'Valid TLS, Missing Role Permission (403 Forbidden)',
+      color: '#ef4444',
+      status: '403 FORBIDDEN',
+      caption:
+        'Encryption succeeded, and the server knows who you are—but RBAC denies access because your account lacks Admin authorization.',
+    },
+  }[state];
+
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 text-white space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-mono text-sky-400">
+            TLS TRANSPORT &amp; API ACCESS CONTROL
+          </p>
+          <h3 className="text-lg font-bold mt-0.5">{cfg.title}</h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-800 rounded-lg">
+          {(
+            [
+              {id: 'valid', label: 'Valid (200 OK)'},
+              {id: 'expired', label: 'Expired Cert'},
+              {id: 'forbidden', label: 'Role Denied (403)'},
+            ] as const
+          ).map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => {
+                sound.click();
+                setState(b.id);
+              }}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                state === b.id
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <svg
+          viewBox="0 0 640 190"
+          className="w-full min-w-[500px] h-auto"
+          role="img"
+          aria-label="Animated TLS handshake and API authorization flow"
+        >
+          <line x1="120" y1="95" x2="520" y2="95" stroke="#334155" strokeWidth="4" />
+
+          <motion.circle
+            key={state}
+            cy={95}
+            r="7"
+            fill={cfg.color}
+            animate={
+              state === 'valid'
+                ? {cx: [120, 320, 520, 120]}
+                : state === 'expired'
+                  ? {cx: [120, 290, 120]}
+                  : {cx: [120, 500, 120]}
+            }
+            transition={{duration: 2, repeat: Infinity, ease: 'easeInOut'}}
+          />
+
+          <rect x="25" y="55" width="125" height="80" rx="10" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+          <text x="87" y="90" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+            CLIENT
+          </text>
+          <text x="87" y="110" textAnchor="middle" fill="#7dd3fc" fontSize="9.5" fontFamily="monospace">
+            TLS + Auth Token
+          </text>
+
+          <rect x="235" y="50" width="170" height="90" rx="10" fill="#0c4a6e" stroke={cfg.color} strokeWidth="2" />
+          <text x="320" y="84" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+            TLS &amp; RBAC GATE
+          </text>
+          <text x="320" y="108" textAnchor="middle" fill={cfg.color} fontSize="10" fontWeight="bold" fontFamily="monospace">
+            {cfg.status}
+          </text>
+
+          <rect x="490" y="55" width="125" height="80" rx="10" fill="#0f172a" stroke={state === 'valid' ? '#10b981' : '#475569'} strokeWidth="2" />
+          <text x="552" y="90" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="bold" fontFamily="monospace">
+            ADMIN API
+          </text>
+          <text x="552" y="110" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="monospace">
+            {state === 'valid' ? 'Data Returned' : 'Protected'}
+          </text>
+        </svg>
+      </div>
+
+      <p className="text-sm text-slate-300 leading-relaxed">{cfg.caption}</p>
+    </div>
+  );
+}
+
+/* 8. CLOUD SCALING & REDIS CACHE ANIMATION */
+export function CloudScaleAnimation() {
+  const [arch, setArch] = useState<'single' | 'scaled'>('scaled');
+
+  const isScaled = arch === 'scaled';
+
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 text-white space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-mono text-sky-400">
+            PRODUCTION TRAFFIC &amp; CACHING SIMULATION
+          </p>
+          <h3 className="text-lg font-bold mt-0.5">
+            {isScaled
+              ? 'Scaled Stack: Load Balancer + Redis Cache (Healthy)'
+              : 'Single Server Without Cache (Database Bottleneck)'}
+          </h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-800 rounded-lg">
+          <button
+            type="button"
+            onClick={() => {
+              sound.click();
+              setArch('single');
+            }}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              !isScaled ? 'bg-amber-600 text-white' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Single Server
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              sound.click();
+              setArch('scaled');
+            }}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              isScaled ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            LB + Redis Cache
+          </button>
+        </div>
+      </div>
+
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <svg
+          viewBox="0 0 640 215"
+          className="w-full min-w-[520px] h-auto"
+          role="img"
+          aria-label="Animated cloud scaling simulation comparing single server vs load balanced cached architecture"
+        >
+          <line x1="95" y1="108" x2="295" y2="108" stroke="#334155" strokeWidth="4" />
+          <line x1="395" y1="108" x2="495" y2="55" stroke={isScaled ? '#10b981' : '#334155'} strokeWidth="3.5" />
+          <line x1="395" y1="108" x2="495" y2="160" stroke={isScaled ? '#38bdf8' : '#ef4444'} strokeWidth="3.5" />
+
+          {/* Traffic Pulse 1 */}
+          <motion.circle
+            cy={108}
+            r="6"
+            fill={isScaled ? '#38bdf8' : '#f59e0b'}
+            animate={{cx: [95, 295]}}
+            transition={{duration: 1, repeat: Infinity, ease: 'linear'}}
+          />
+
+          {/* Cache Hit vs DB Overload Pulse */}
+          <motion.circle
+            key={arch}
+            r="6"
+            fill={isScaled ? '#10b981' : '#ef4444'}
+            animate={
+              isScaled
+                ? {cx: [395, 495], cy: [108, 55]}
+                : {cx: [395, 495], cy: [108, 160]}
+            }
+            transition={{
+              duration: isScaled ? 0.75 : 1.9,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+
+          <rect x="20" y="72" width="105" height="72" rx="10" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+          <text x="72" y="102" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold" fontFamily="monospace">
+            20k REQ/S
+          </text>
+          <text x="72" y="122" textAnchor="middle" fill="#7dd3fc" fontSize="9.5" fontFamily="monospace">
+            Traffic Spike
+          </text>
+
+          <rect x="255" y="66" width="145" height="84" rx="10" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="2" />
+          <text x="327" y="100" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold" fontFamily="monospace">
+            {isScaled ? 'MULTI-AZ LB + 3x' : '1x APP SERVER'}
+          </text>
+          <text x="327" y="120" textAnchor="middle" fill="#bae6fd" fontSize="9.5" fontFamily="monospace">
+            {isScaled ? 'Balanced Load' : '99% CPU Saturated'}
+          </text>
+
+          <rect
+            x="490"
+            y="20"
+            width="130"
+            height="68"
+            rx="10"
+            fill="#0f172a"
+            stroke={isScaled ? '#10b981' : '#334155'}
+            strokeWidth="2"
+          />
+          <text x="555" y="50" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold" fontFamily="monospace">
+            REDIS CACHE
+          </text>
+          <text x="555" y="68" textAnchor="middle" fill={isScaled ? '#6ee7b7' : '#64748b'} fontSize="9.5" fontFamily="monospace">
+            {isScaled ? '85% HIT · 4ms' : 'DISABLED'}
+          </text>
+
+          <rect
+            x="490"
+            y="124"
+            width="130"
+            height="72"
+            rx="10"
+            fill="#0f172a"
+            stroke={isScaled ? '#38bdf8' : '#ef4444'}
+            strokeWidth="2"
+          />
+          <text x="555" y="155" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold" fontFamily="monospace">
+            PRIMARY DB
+          </text>
+          <text x="555" y="175" textAnchor="middle" fill={isScaled ? '#7dd3fc' : '#fca5a5'} fontSize="9.5" fontFamily="monospace">
+            {isScaled ? '18% CPU · NOMINAL' : '99% CPU · TIMEOUT'}
+          </text>
+        </svg>
+      </div>
+
+      <p className="text-sm text-slate-300 leading-relaxed">
+        {isScaled
+          ? 'Redis absorbs 85% of repetitive catalog reads in 4ms while the Load Balancer distributes compute across healthy nodes—keeping DB CPU at 18%.'
+          : 'Every incoming request hits the single database directly, saturating CPU to 99% and timing out customer checkouts.'}
+      </p>
+    </div>
+  );
+}
+
 export function InteractiveIllustrationDeck({id}: {id: IllustrationId}) {
   if (id === 'hardware-bus') return <HardwareBusAnimation />;
   if (id === 'os-layers') return <OsLayersAnimation />;
   if (id === 'click-journey') return <ClickJourneyAnimation />;
-  return <TroubleshootingLoopAnimation />;
+  if (id === 'troubleshooting-loop') return <TroubleshootingLoopAnimation />;
+  if (id === 'firewall-shield') return <FirewallShieldAnimation />;
+  if (id === 'git-workflow') return <GitWorkflowAnimation />;
+  if (id === 'tls-handshake') return <TlsHandshakeAnimation />;
+  return <CloudScaleAnimation />;
 }

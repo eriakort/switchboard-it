@@ -309,6 +309,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
         'Databases should sit in private subnets, never exposed to arbitrary public internet traffic.',
     },
     linkedGame: 'packet-router',
+    illustrationId: 'firewall-shield',
   },
   {
     id: 't2-git-sql',
@@ -343,6 +344,8 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       explanation:
         'Branching lets teams review diffs via Pull Requests and roll back safely if an issue appears.',
     },
+    linkedGame: 'query-merge',
+    illustrationId: 'git-workflow',
   },
 
   // TIER 3: SPECIALIZATION TRACKS
@@ -380,6 +383,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
         'Caching repetitive reads in RAM drops database load dramatically and cuts response latency.',
     },
     linkedGame: 'cloud-architect',
+    illustrationId: 'cloud-scale',
   },
   {
     id: 't3-iam-tls',
@@ -415,6 +419,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
         'ERR_CERT_DATE_INVALID indicates the server TLS certificate is past its valid expiration window.',
     },
     linkedGame: 'outage-responder',
+    illustrationId: 'tls-handshake',
   },
   {
     id: 't3-api-testing',
@@ -449,6 +454,8 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       explanation:
         '401 means unauthenticated (who are you?); 403 means authenticated but forbidden (you do not have permission).',
     },
+    linkedGame: 'query-merge',
+    illustrationId: 'tls-handshake',
   },
 
   // TIER 4: ADVANCED SYSTEMS & PRODUCTION MASTERY
@@ -486,6 +493,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
         'Tail latency (p95/p99) reveals real user pain that smooth averages conceal.',
     },
     linkedGame: 'cloud-architect',
+    illustrationId: 'cloud-scale',
   },
   {
     id: 't4-architecture-tradeoffs',
@@ -521,6 +529,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
         'Over-engineering burns budget and creates maintenance fragility. Match architecture to real SLA targets.',
     },
     linkedGame: 'cloud-architect',
+    illustrationId: 'cloud-scale',
   },
   {
     id: 't4-data-pipelines',
@@ -555,5 +564,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       explanation:
         'Isolating analytical scans keeps live user transactions fast and predictable.',
     },
+    linkedGame: 'query-merge',
+    illustrationId: 'git-workflow',
   },
 ];
