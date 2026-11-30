@@ -168,3 +168,14 @@ export interface InterviewDrill {
   }[];
   takeaway: string;
 }
+
+export interface CapstoneProject {
+  id: string;
+  track: TrackId;
+  title: string;
+  estimatedHours: string;
+  summary: string;
+  stackTags: string[];
+  milestones: string[];
+  resumeBullet: string;
+}

@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -13,6 +13,7 @@ import {getGameLabel, getTrackLabel} from '../utils/storage';
 import {InteractiveIllustrationDeck} from './AnimatedIllustrations';
 
 interface RoadmapViewProps {
+  initialModuleId?: string | null;
   progress: UserProgress;
   onCompleteModule: (moduleId: string) => void;
   onNavigate: (view: AppView, gameId?: GameId) => void;
@@ -37,6 +38,7 @@ const TRACK_FILTERS: {value: 'all' | TrackId; label: string}[] = [
 ];
 
 export function RoadmapView({
+  initialModuleId,
   progress,
   onCompleteModule,
   onNavigate,
@@ -44,12 +46,22 @@ export function RoadmapView({
   const [tierFilter, setTierFilter] = useState<'all' | TierNumber>('all');
   const [trackFilter, setTrackFilter] = useState<'all' | TrackId>('all');
   const [selectedModuleId, setSelectedModuleId] = useState<string>(
-    CURRICULUM_MODULES[0].id
+    initialModuleId ?? CURRICULUM_MODULES[0].id
   );
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [answerFeedback, setAnswerFeedback] = useState<
     'idle' | 'correct' | 'incorrect'
   >('idle');
+
+  useEffect(() => {
+    if (initialModuleId) {
+      setTierFilter('all');
+      setTrackFilter('all');
+      setSelectedModuleId(initialModuleId);
+      setSelectedAnswer(null);
+      setAnswerFeedback('idle');
+    }
+  }, [initialModuleId]);
 
   const filteredModules = CURRICULUM_MODULES.filter((mod) => {
     const matchesTier = tierFilter === 'all' || mod.tier === tierFilter;

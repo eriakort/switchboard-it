@@ -20,6 +20,7 @@ import {
 export default function App() {
   const [view, setView] = useState<AppView>('start');
   const [activeGameId, setActiveGameId] = useState<GameId | null>(null);
+  const [targetModuleId, setTargetModuleId] = useState<string | null>(null);
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
 
   useEffect(() => {
@@ -30,12 +31,15 @@ export default function App() {
   const xp = calculateXp(progress);
   const rank = getMasteryRank(xp);
 
-  const navigate = (nextView: AppView, gameId?: GameId) => {
+  const navigate = (nextView: AppView, gameId?: GameId, moduleId?: string) => {
     setView(nextView);
     if (nextView === 'arcade') {
       setActiveGameId(gameId ?? null);
     } else {
       setActiveGameId(null);
+    }
+    if (nextView === 'roadmap') {
+      setTargetModuleId(moduleId ?? null);
     }
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
@@ -246,6 +250,7 @@ export default function App() {
 
           {view === 'roadmap' && (
             <RoadmapView
+              initialModuleId={targetModuleId}
               progress={progress}
               onCompleteModule={handleCompleteModule}
               onNavigate={navigate}

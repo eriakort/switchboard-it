@@ -1,4 +1,10 @@
-import {CareerTrack, InterviewDrill, PriorBackground, TrackId} from '../types';
+import {
+  CapstoneProject,
+  CareerTrack,
+  InterviewDrill,
+  PriorBackground,
+  TrackId,
+} from '../types';
 
 export const PRIOR_BACKGROUNDS: PriorBackground[] = [
   {
@@ -259,4 +265,138 @@ export const INTERVIEW_DRILLS: InterviewDrill[] = [
     ],
     takeaway: 'Lead with Transferable Superpower + Concrete Technical Proof (labs, builds, incident drills).',
   },
+  {
+    id: 'drill-data-1',
+    track: 'data',
+    level: 'Entry',
+    prompt: 'Two executive dashboards show different monthly revenue totals from the same order table. How do you investigate?',
+    context: 'Evaluates SQL reconciliation, join hygiene, and analytical rigor.',
+    options: [
+      {
+        label: 'Pick whichever dashboard looks higher and send it to finance.',
+        isStrong: false,
+        feedback: 'Guessing undermines stakeholder trust in analytics teams.',
+      },
+      {
+        label: 'Inspect the underlying SQL queries for date timezone mismatches, duplicate many-to-many JOIN rows, and cancelled-order filters.',
+        isStrong: true,
+        feedback: 'Spot on: duplicate JOINs and inconsistent status/timezone filters cause most reporting discrepancies.',
+      },
+      {
+        label: 'Drop the database table and rebuild it manually in Excel.',
+        isStrong: false,
+        feedback: 'Destructive and unrepeatable.',
+      },
+    ],
+    takeaway: 'Always trace metric variance from Grain (joins) -> Filters (status/refunds) -> Timezone boundaries.',
+  },
+  {
+    id: 'drill-sre-2',
+    track: 'support',
+    level: 'Mid-Level',
+    prompt: 'After you fix a recurring 3 AM service crash by restarting the server, what should you do next?',
+    context: 'Tests transition from reactive ticket closing to proactive operational engineering.',
+    options: [
+      {
+        label: 'Document the root cause in a runbook, add automated health-check alerts, and file a ticket to fix the memory leak or disk rotation.',
+        isStrong: true,
+        feedback: 'Proactive engineering mindset: turns a manual 3 AM wake-up into permanent reliability.',
+      },
+      {
+        label: 'Set an alarm for 2:55 AM every night to restart it manually.',
+        isStrong: false,
+        feedback: 'Manual toil does not scale and hides underlying defects.',
+      },
+      {
+        label: 'Turn off monitoring alerts so nobody gets paged.',
+        isStrong: false,
+        feedback: 'Hiding outages causes silent customer churn.',
+      },
+    ],
+    takeaway: 'Every manual fix is an opportunity for documentation, monitoring, and automation.',
+  },
 ];
+
+export const CAPSTONE_PROJECTS: CapstoneProject[] = [
+  {
+    id: 'cap-support',
+    track: 'support',
+    title: 'Home Lab Fleet & Automated Ticketing Runbook',
+    estimatedHours: '6–8 hrs',
+    summary:
+      'Set up a virtual Windows/Linux workstation pair with user RBAC, local DNS resolution, and documented troubleshooting runbooks in GitHub.',
+    stackTags: ['Linux VM', 'DNS & DHCP', 'RBAC Accounts', 'Markdown Runbooks'],
+    milestones: [
+      'Provision a Linux server VM and configure non-root sudo user permissions',
+      'Simulate a broken local DNS entry and capture diagnostic commands (dig, ss, ping)',
+      'Publish a 3-incident troubleshooting playbook repository on GitHub',
+    ],
+    resumeBullet:
+      'Built a cross-OS virtual lab with least-privilege user administration and authored documented root-cause runbooks for DNS, service, and storage outages.',
+  },
+  {
+    id: 'cap-cloud',
+    track: 'cloud',
+    title: 'Auto-Scaled Web Stack with Terraform & CI Checks',
+    estimatedHours: '10–12 hrs',
+    summary:
+      'Deploy a containerized web API behind a load balancer with Infrastructure-as-Code templates, automated health checks, and cost budget alerts.',
+    stackTags: ['Docker', 'Terraform', 'GitHub Actions', 'Load Balancing'],
+    milestones: [
+      'Containerize a sample health-checked web API with a clean Dockerfile',
+      'Define VPC, load balancer, and compute replicas in declarative Terraform config',
+      'Configure a GitHub Actions workflow that lints and tests every Pull Request',
+    ],
+    resumeBullet:
+      'Provisioned a multi-zone containerized web stack using Terraform IaC and automated CI/CD verification gates via GitHub Actions.',
+  },
+  {
+    id: 'cap-security',
+    track: 'security',
+    title: 'Hardened Gateway & Firewall Threat Lab',
+    estimatedHours: '8–10 hrs',
+    summary:
+      'Configure default-deny firewall policies, inspect simulated brute-force SSH logs, and enforce TLS + key-only authentication.',
+    stackTags: ['UFW / Security Groups', 'SSH Keys', 'TLS / OpenSSL', 'Log Audit'],
+    milestones: [
+      'Enforce default-deny inbound rules exposing only encrypted Port 443 publicly',
+      'Disable password SSH logins and verify Ed25519 key-based access',
+      'Write a log-triage summary identifying brute-force IPs from auth logs',
+    ],
+    resumeBullet:
+      'Hardened Linux host ingress using default-deny firewall policies, key-only SSH, and automated log triage for unauthorized access probes.',
+  },
+  {
+    id: 'cap-data',
+    track: 'data',
+    title: 'Idempotent Operations Analytics Pipeline',
+    estimatedHours: '8–10 hrs',
+    summary:
+      'Model clean relational incident and order tables, write SQL reconciliation queries, and automate data quality checks before reporting.',
+    stackTags: ['PostgreSQL', 'SQL Joins', 'Idempotent Upsert', 'Data Quality'],
+    milestones: [
+      'Design normalized relational tables for incidents, teams, and SLA targets',
+      'Write parameterized SQL aggregations computing p95 resolution times by team',
+      'Add automated null/duplicate assertion checks in a GitHub workflow',
+    ],
+    resumeBullet:
+      'Engineered an idempotent SQL analytics model tracking SLA latency and team throughput with automated schema and duplicate-row validation.',
+  },
+  {
+    id: 'cap-engineering',
+    track: 'engineering',
+    title: 'Interactive REST Service with Automated Test Suite',
+    estimatedHours: '10–14 hrs',
+    summary:
+      'Build a TypeScript API and clean frontend dashboard with proper HTTP status handling (200/401/403/404), automated tests, and PR workflow.',
+    stackTags: ['TypeScript', 'REST API', 'Automated Tests', 'Git PRs'],
+    milestones: [
+      'Implement typed CRUD endpoints with input validation and clear HTTP error codes',
+      'Add unit and integration tests verifying auth boundaries and edge cases',
+      'Ship features via Git feature branches and documented Pull Requests',
+    ],
+    resumeBullet:
+      'Developed a full-stack TypeScript web application featuring validated REST APIs, role-guarded endpoints, and automated CI test coverage.',
+  },
+];
+

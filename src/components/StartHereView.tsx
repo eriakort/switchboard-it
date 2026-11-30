@@ -7,7 +7,7 @@ import {InteractiveIllustrationDeck} from './AnimatedIllustrations';
 
 interface StartHereViewProps {
   progress: UserProgress;
-  onNavigate: (view: AppView, gameId?: GameId) => void;
+  onNavigate: (view: AppView, gameId?: GameId, moduleId?: string) => void;
 }
 
 const PILLARS: {
@@ -166,7 +166,7 @@ export function StartHereView({progress, onNavigate}: StartHereViewProps) {
           type="button"
           onClick={() => {
             sound.click();
-            onNavigate('roadmap');
+            onNavigate('roadmap', undefined, nextModule.id);
           }}
           className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
