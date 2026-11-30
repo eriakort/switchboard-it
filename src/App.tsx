@@ -1,8 +1,8 @@
 import {lazy, Suspense, useEffect, useState} from 'react';
 import {MotionConfig} from 'motion/react';
-import {Volume2, VolumeX} from 'lucide-react';
+import {Palette, Volume2, VolumeX} from 'lucide-react';
 import {StartHereView} from './components/StartHereView';
-import {AppView, GameId, NavigateFn, StoryDraft, TrackId, UserProgress} from './types';
+import {AppView, GameId, NavigateFn, StoryDraft, ThemeId, TrackId, UserProgress} from './types';
 import {sound} from './utils/sound';
 import {
   calculateXp,
@@ -32,6 +32,7 @@ export default function App() {
 
   useEffect(() => {
     sound.setEnabled(progress.soundEnabled);
+    document.documentElement.dataset.theme = progress.theme;
     saveProgress(progress);
   }, [progress]);
 
@@ -135,10 +136,22 @@ export default function App() {
     });
   };
 
+  const handleSelectTheme = (theme: ThemeId) => {
+    sound.click();
+    setProgress((prev) => ({...prev, theme}));
+  };
+
   const handleResetAll = () => {
     const fresh = resetProgress();
     setProgress(fresh);
   };
+
+  const themeOptions: {id: ThemeId; label: string; swatchClass: string}[] = [
+    {id: 'daylight', label: 'Daylight', swatchClass: 'bg-sky-500 border-slate-300'},
+    {id: 'warm-paper', label: 'Warm Paper', swatchClass: 'bg-teal-700 border-stone-300'},
+    {id: 'midnight', label: 'Midnight', swatchClass: 'bg-slate-900 border-sky-400'},
+    {id: 'terminal', label: 'Terminal', swatchClass: 'bg-emerald-950 border-emerald-400'},
+  ];
 
   const navItems: {id: AppView; label: string}[] = [
     {id: 'start', label: 'Start Here'},
@@ -231,7 +244,7 @@ export default function App() {
           </nav>
         </header>
 
-        {/* Workspace Progress & Audio Toolbar */}
+        {/* Workspace Progress, Theme Switcher & Audio Toolbar */}
         <div className="bg-slate-100/80 border-b border-slate-200">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
             <div className="flex flex-wrap items-center gap-2 tabular-nums">
@@ -242,23 +255,58 @@ export default function App() {
               <span>Focus: {getTrackLabel(progress.selectedTrackId)}</span>
             </div>
 
-            <button
-              type="button"
-              onClick={handleToggleSound}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {progress.soundEnabled ? (
-                <>
-                  <Volume2 className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
-                  Sound On
-                </>
-              ) : (
-                <>
-                  <VolumeX className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                  Sound Muted
-                </>
-              )}
-            </button>
+            <div className="flex flex-wrap items-center gap-4">
+              <div
+                role="group"
+                aria-label="Color Theme"
+                className="inline-flex items-center gap-1 p-0.5 bg-slate-200/80 border border-slate-200 rounded-lg"
+              >
+                <span className="inline-flex items-center gap-1 pl-2 pr-1 text-[11px] font-medium text-slate-600">
+                  <Palette className="w-3 h-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">Theme:</span>
+                </span>
+                {themeOptions.map((opt) => {
+                  const active = progress.theme === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleSelectTheme(opt.id)}
+                      className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        active
+                          ? 'bg-white text-slate-900 shadow-sm font-semibold'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <span
+                        className={`w-2.5 h-2.5 rounded-sm border ${opt.swatchClass}`}
+                        aria-hidden="true"
+                      />
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleToggleSound}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {progress.soundEnabled ? (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+                    Sound On
+                  </>
+                ) : (
+                  <>
+                    <VolumeX className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                    Sound Muted
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
 

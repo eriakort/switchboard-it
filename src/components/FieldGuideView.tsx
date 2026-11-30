@@ -207,7 +207,7 @@ export function FieldGuideView({
                 cy="44"
                 r="36"
                 fill="none"
-                stroke="#e2e8f0"
+                stroke="var(--ring-track, #e2e8f0)"
                 strokeWidth="7"
               />
               <motion.circle
@@ -215,7 +215,7 @@ export function FieldGuideView({
                 cy="44"
                 r="36"
                 fill="none"
-                stroke="#0284c7"
+                stroke="var(--accent-primary, #0284c7)"
                 strokeWidth="7"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
@@ -228,7 +228,7 @@ export function FieldGuideView({
                 x="44"
                 y="48"
                 textAnchor="middle"
-                fill="#0f172a"
+                fill="var(--ink-primary, #0f172a)"
                 fontSize="15"
                 fontWeight="bold"
                 fontFamily="monospace"

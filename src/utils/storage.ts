@@ -1,4 +1,4 @@
-import {GameId, StoryDraft, TrackId, UserProgress} from '../types';
+import {GameId, StoryDraft, ThemeId, TrackId, UserProgress} from '../types';
 
 const STORAGE_KEY = 'switchboard_it_progress_v1';
 
@@ -19,12 +19,14 @@ export const DEFAULT_PROGRESS: UserProgress = {
   completedGames: [],
   completedDrills: [],
   soundEnabled: true,
+  theme: 'daylight',
   milestoneChecks: {},
   labChecks: {},
   stories: {},
 };
 
 const TRACK_IDS: readonly TrackId[] = ['support', 'cloud', 'security', 'data', 'engineering'];
+const THEME_IDS: readonly ThemeId[] = ['daylight', 'warm-paper', 'midnight', 'terminal'];
 const WORK_STYLES: readonly UserProgress['workStyle'][] = [
   'hands-on',
   'analytical',
@@ -102,6 +104,9 @@ export function sanitizeProgress(raw: unknown): UserProgress {
     completedDrills: stringArray(raw.completedDrills),
     soundEnabled:
       typeof raw.soundEnabled === 'boolean' ? raw.soundEnabled : DEFAULT_PROGRESS.soundEnabled,
+    theme: THEME_IDS.includes(raw.theme as ThemeId)
+      ? (raw.theme as ThemeId)
+      : DEFAULT_PROGRESS.theme,
     milestoneChecks: checkRecord(raw.milestoneChecks),
     labChecks: checkRecord(raw.labChecks),
     stories: storyRecord(raw.stories),

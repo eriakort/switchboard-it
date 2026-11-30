@@ -6,11 +6,22 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  color-scheme: light;
+  --app-bg: #f8fafc;
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --ring-track: #e2e8f0;
+  --accent-primary: #0284c7;
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--app-bg);
+    color: var(--ink-primary);
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   h1, h2, h3, .font-display {
@@ -29,6 +40,292 @@
 
 .text-balance {
   text-wrap: balance;
+}
+
+/* ==========================================================================
+   Theme 2: Warm Paper (Editorial parchment & ocean-teal accent)
+   ========================================================================== */
+:root[data-theme="warm-paper"] {
+  color-scheme: light;
+  --app-bg: #f5f1e8;
+  --ink-primary: #1c1917;
+  --ink-secondary: #44403c;
+  --ink-muted: #78716c;
+  --ring-track: #e6dfd1;
+  --accent-primary: #0f766e;
+
+  --color-slate-50: #f5f1e8;
+  --color-slate-100: #ece6d9;
+  --color-slate-200: #dfd7c6;
+  --color-slate-300: #c8beab;
+  --color-slate-400: #8f8676;
+  --color-slate-500: #6b6358;
+  --color-slate-600: #4f4940;
+  --color-slate-700: #38332c;
+  --color-slate-800: #26221d;
+  --color-slate-900: #1c1917;
+  --color-slate-950: #14110f;
+
+  --color-sky-50: #f0fdfa;
+  --color-sky-100: #ccfbf1;
+  --color-sky-200: #99f6e4;
+  --color-sky-300: #5eead4;
+  --color-sky-400: #2dd4bf;
+  --color-sky-500: #14b8a6;
+  --color-sky-600: #0f766e;
+  --color-sky-700: #115e59;
+  --color-sky-800: #134e4a;
+  --color-sky-900: #0f3f3c;
+}
+
+:root[data-theme="warm-paper"] .bg-white {
+  background-color: #fffdf8;
+}
+
+/* ==========================================================================
+   Shared Dark Mode Structural Helpers (Midnight Ops & Terminal)
+   Preserves intentional dark SVG stages (.bg-slate-900 / .bg-slate-950)
+   ========================================================================== */
+:root[data-theme="midnight"] {
+  color-scheme: dark;
+  --app-bg: #080d18;
+  --card-bg: #111827;
+  --well-bg: #1a2436;
+  --well-hover: #24324a;
+  --border-color: #263349;
+  --border-subtle-color: #1c273a;
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --ring-track: #263349;
+  --accent-primary: #38bdf8;
+  --accent-ink: #7dd3fc;
+  --accent-soft: #0c233a;
+  --accent-border: #1e4976;
+}
+
+:root[data-theme="terminal"] {
+  color-scheme: dark;
+  --app-bg: #050a08;
+  --card-bg: #0a1410;
+  --well-bg: #102019;
+  --well-hover: #173025;
+  --border-color: #1c382c;
+  --border-subtle-color: #13281f;
+  --ink-primary: #e6f6ed;
+  --ink-secondary: #b7dcc7;
+  --ink-muted: #7ab093;
+  --ring-track: #1c382c;
+  --accent-primary: #10b981;
+  --accent-ink: #34d399;
+  --accent-soft: #07261a;
+  --accent-border: #14533c;
+
+  --color-sky-400: #34d399;
+  --color-sky-500: #10b981;
+  --color-sky-600: #059669;
+  --color-sky-700: #047857;
+}
+
+:root[data-theme="midnight"] .min-h-screen.bg-slate-50,
+:root[data-theme="terminal"] .min-h-screen.bg-slate-50 {
+  background-color: var(--app-bg);
+  color: var(--ink-primary);
+}
+
+:root[data-theme="midnight"] .bg-white,
+:root[data-theme="terminal"] .bg-white {
+  background-color: var(--card-bg);
+  color: var(--ink-primary);
+}
+
+:root[data-theme="midnight"] .bg-white .bg-slate-50,
+:root[data-theme="terminal"] .bg-white .bg-slate-50,
+:root[data-theme="midnight"] .bg-slate-50:not(.min-h-screen),
+:root[data-theme="terminal"] .bg-slate-50:not(.min-h-screen) {
+  background-color: var(--well-bg);
+  color: var(--ink-primary);
+}
+
+:root[data-theme="midnight"] .bg-slate-100,
+:root[data-theme="terminal"] .bg-slate-100,
+:root[data-theme="midnight"] .bg-slate-100\/80,
+:root[data-theme="terminal"] .bg-slate-100\/80,
+:root[data-theme="midnight"] .bg-slate-200,
+:root[data-theme="terminal"] .bg-slate-200,
+:root[data-theme="midnight"] .bg-slate-200\/70,
+:root[data-theme="terminal"] .bg-slate-200\/70,
+:root[data-theme="midnight"] .bg-slate-200\/80,
+:root[data-theme="terminal"] .bg-slate-200\/80 {
+  background-color: var(--well-bg);
+}
+
+:root[data-theme="midnight"] .hover\:bg-slate-200:hover,
+:root[data-theme="terminal"] .hover\:bg-slate-200:hover,
+:root[data-theme="midnight"] .hover\:bg-slate-100:hover,
+:root[data-theme="terminal"] .hover\:bg-slate-100:hover {
+  background-color: var(--well-hover);
+}
+
+:root[data-theme="midnight"] .bg-slate-100 .bg-white,
+:root[data-theme="terminal"] .bg-slate-100 .bg-white,
+:root[data-theme="midnight"] .bg-slate-200 .bg-white,
+:root[data-theme="terminal"] .bg-slate-200 .bg-white,
+:root[data-theme="midnight"] .bg-slate-200\/70 .bg-white,
+:root[data-theme="terminal"] .bg-slate-200\/70 .bg-white,
+:root[data-theme="midnight"] .bg-slate-200\/80 .bg-white,
+:root[data-theme="terminal"] .bg-slate-200\/80 .bg-white {
+  background-color: var(--well-hover);
+  color: var(--ink-primary);
+}
+
+:root[data-theme="midnight"] .border-slate-200,
+:root[data-theme="terminal"] .border-slate-200,
+:root[data-theme="midnight"] .border-slate-300,
+:root[data-theme="terminal"] .border-slate-300 {
+  border-color: var(--border-color);
+}
+
+:root[data-theme="midnight"] .border-slate-100,
+:root[data-theme="terminal"] .border-slate-100 {
+  border-color: var(--border-subtle-color);
+}
+
+/* Text inks in light cards adapted for dark themes (leaving .bg-slate-900 / .bg-slate-950 children untouched) */
+:root[data-theme="midnight"] .text-slate-900,
+:root[data-theme="terminal"] .text-slate-900,
+:root[data-theme="midnight"] .text-slate-950,
+:root[data-theme="terminal"] .text-slate-950,
+:root[data-theme="midnight"] .text-slate-800,
+:root[data-theme="terminal"] .text-slate-800 {
+  color: var(--ink-primary);
+}
+
+:root[data-theme="midnight"] .text-slate-700,
+:root[data-theme="terminal"] .text-slate-700,
+:root[data-theme="midnight"] .text-slate-600,
+:root[data-theme="terminal"] .text-slate-600 {
+  color: var(--ink-secondary);
+}
+
+:root[data-theme="midnight"] .text-slate-500,
+:root[data-theme="terminal"] .text-slate-500 {
+  color: var(--ink-muted);
+}
+
+:root[data-theme="midnight"] .text-sky-700,
+:root[data-theme="terminal"] .text-sky-700,
+:root[data-theme="midnight"] .text-sky-800,
+:root[data-theme="terminal"] .text-sky-800,
+:root[data-theme="midnight"] .text-sky-900,
+:root[data-theme="terminal"] .text-sky-900 {
+  color: var(--accent-ink);
+}
+
+:root[data-theme="midnight"] .bg-sky-50,
+:root[data-theme="terminal"] .bg-sky-50,
+:root[data-theme="midnight"] .bg-sky-50\/70,
+:root[data-theme="terminal"] .bg-sky-50\/70 {
+  background-color: var(--accent-soft);
+}
+
+:root[data-theme="midnight"] .border-sky-200,
+:root[data-theme="terminal"] .border-sky-200 {
+  border-color: var(--accent-border);
+}
+
+:root[data-theme="midnight"] .bg-emerald-50,
+:root[data-theme="terminal"] .bg-emerald-50 {
+  background-color: #06291e;
+}
+:root[data-theme="midnight"] .border-emerald-200,
+:root[data-theme="terminal"] .border-emerald-200,
+:root[data-theme="midnight"] .border-emerald-300,
+:root[data-theme="terminal"] .border-emerald-300 {
+  border-color: #14533b;
+}
+:root[data-theme="midnight"] .text-emerald-700,
+:root[data-theme="terminal"] .text-emerald-700,
+:root[data-theme="midnight"] .text-emerald-800,
+:root[data-theme="terminal"] .text-emerald-800,
+:root[data-theme="midnight"] .text-emerald-900,
+:root[data-theme="terminal"] .text-emerald-900,
+:root[data-theme="midnight"] .text-emerald-950,
+:root[data-theme="terminal"] .text-emerald-950 {
+  color: #6ee7b7;
+}
+
+:root[data-theme="midnight"] .bg-amber-50,
+:root[data-theme="terminal"] .bg-amber-50 {
+  background-color: #2b1a07;
+}
+:root[data-theme="midnight"] .border-amber-200,
+:root[data-theme="terminal"] .border-amber-200 {
+  border-color: #684110;
+}
+:root[data-theme="midnight"] .text-amber-700,
+:root[data-theme="terminal"] .text-amber-700,
+:root[data-theme="midnight"] .text-amber-800,
+:root[data-theme="terminal"] .text-amber-800,
+:root[data-theme="midnight"] .text-amber-900,
+:root[data-theme="terminal"] .text-amber-900,
+:root[data-theme="midnight"] .text-amber-950,
+:root[data-theme="terminal"] .text-amber-950 {
+  color: #fcd34d;
+}
+
+:root[data-theme="midnight"] .bg-red-50,
+:root[data-theme="terminal"] .bg-red-50 {
+  background-color: #2b0b12;
+}
+:root[data-theme="midnight"] .border-red-200,
+:root[data-theme="terminal"] .border-red-200 {
+  border-color: #691b2b;
+}
+:root[data-theme="midnight"] .text-red-700,
+:root[data-theme="terminal"] .text-red-700,
+:root[data-theme="midnight"] .text-red-900,
+:root[data-theme="terminal"] .text-red-900 {
+  color: #fca5a5;
+}
+
+/* Keep buttons & active dark buttons crisp on dark cards */
+:root[data-theme="midnight"] button.bg-slate-900,
+:root[data-theme="terminal"] button.bg-slate-900 {
+  background-color: var(--well-hover);
+  border: 1px solid var(--border-color);
+  color: #ffffff;
+}
+
+:root[data-theme="midnight"] .bg-slate-900,
+:root[data-theme="terminal"] .bg-slate-900 {
+  background-color: #0b1120;
+  border-color: var(--border-color);
+}
+
+:root[data-theme="terminal"] .bg-slate-900 {
+  background-color: #06100c;
+}
+
+:root[data-theme="midnight"] .bg-slate-950,
+:root[data-theme="terminal"] .bg-slate-950 {
+  background-color: #050912;
+}
+
+:root[data-theme="terminal"] .bg-slate-950 {
+  background-color: #030806;
+}
+
+/* Form inputs in dark themes */
+:root[data-theme="midnight"] input,
+:root[data-theme="midnight"] select,
+:root[data-theme="midnight"] textarea,
+:root[data-theme="terminal"] input,
+:root[data-theme="terminal"] select,
+:root[data-theme="terminal"] textarea {
+  background-color: var(--well-bg);
+  color: var(--ink-primary);
+  border-color: var(--border-color);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,7 @@
 export type AppView = 'start' | 'bridge' | 'roadmap' | 'arcade' | 'guide';
 
+export type ThemeId = 'daylight' | 'warm-paper' | 'midnight' | 'terminal';
+
 /**
  * Switch page. `targetId` is a curriculum module id for 'roadmap' and a
  * portfolio project id for 'guide'.
@@ -124,6 +126,7 @@ export interface UserProgress {
   completedGames: GameId[];
   completedDrills: string[];
   soundEnabled: boolean;
+  theme: ThemeId;
   /** Ticked portfolio milestones, keyed `${projectId}:${milestoneId}`. */
   milestoneChecks: Record<string, boolean>;
   /** Ticked real-world lab checks, keyed `${gameId}:${checkId}`. */
