@@ -2,6 +2,7 @@ import {lazy, Suspense, useEffect, useState} from 'react';
 import {MotionConfig} from 'motion/react';
 import {Palette, Volume2, VolumeX} from 'lucide-react';
 import {StartHereView} from './components/StartHereView';
+import {PRIOR_BACKGROUNDS} from './data/careerTracks';
 import {AppView, GameId, NavigateFn, StoryDraft, ThemeId, TrackId, UserProgress} from './types';
 import {sound} from './utils/sound';
 import {
@@ -253,6 +254,34 @@ export default function App() {
               <span className="font-mono text-sky-700 font-semibold">{xp} XP</span>
               <span aria-hidden="true">·</span>
               <span>Focus: {getTrackLabel(progress.selectedTrackId)}</span>
+              <span aria-hidden="true">·</span>
+              <label className="inline-flex items-center gap-1.5">
+                <span>From:</span>
+                <select
+                  aria-label="Prior career background"
+                  value={progress.selectedBackgroundId ?? ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    sound.click();
+                    if (!val) {
+                      setProgress((prev) => ({...prev, selectedBackgroundId: null}));
+                      return;
+                    }
+                    const bg = PRIOR_BACKGROUNDS.find((b) => b.id === val);
+                    if (bg) {
+                      handleSelectBackground(bg.id, bg.primaryTrack);
+                    }
+                  }}
+                  className="bg-white border border-slate-200 rounded-md px-2 py-0.5 text-xs font-medium text-slate-800 cursor-pointer"
+                >
+                  <option value="">Choose prior field…</option>
+                  {PRIOR_BACKGROUNDS.map((bg) => (
+                    <option key={bg.id} value={bg.id}>
+                      {bg.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -320,7 +349,11 @@ export default function App() {
             }
           >
           {view === 'start' && (
-            <StartHereView progress={progress} onNavigate={navigate} />
+            <StartHereView
+              progress={progress}
+              onSelectBackground={handleSelectBackground}
+              onNavigate={navigate}
+            />
           )}
 
           {view === 'bridge' && (
@@ -336,6 +369,7 @@ export default function App() {
             <RoadmapView
               initialModuleId={targetModuleId}
               progress={progress}
+              onSelectBackground={handleSelectBackground}
               onCompleteModule={handleCompleteModule}
               onNavigate={navigate}
             />

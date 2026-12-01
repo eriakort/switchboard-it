@@ -1,9 +1,10 @@
 import {lazy, Suspense, type ReactNode} from 'react';
 import {motion} from 'motion/react';
-import {CheckCircle2, Cpu, Database, Headset, Layers, Play} from 'lucide-react';
+import {CheckCircle2, Compass, Cpu, Database, Headset, Layers, Play} from 'lucide-react';
 import cloudArchitectImg from '../assets/images/game-cloud-architect.webp';
 import outageResponderImg from '../assets/images/game-outage-responder.webp';
 import packetRouterImg from '../assets/images/game-packet-router.webp';
+import {getBackgroundBridge} from '../data/backgroundBridges';
 import {REAL_LABS} from '../data/realLabs';
 import {GameId, NavigateFn, UserProgress} from '../types';
 import {sound} from '../utils/sound';
@@ -108,29 +109,47 @@ export function ArcadeView({
   onToggleLabCheck,
   onNavigate,
 }: ArcadeViewProps) {
+  const bridge = getBackgroundBridge(progress.selectedBackgroundId);
+
   // Every game is followed by its "now do it for real" lab.
-  const withLab = (gameId: GameId, game: ReactNode) => (
-    <div className="space-y-8">
-      <Suspense
-        fallback={
-          <div
-            role="status"
-            className="h-96 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-sm text-slate-500"
-          >
-            Loading game…
-          </div>
-        }
-      >
-        {game}
-      </Suspense>
-      <RealLabPanel
-        lab={REAL_LABS[gameId]}
-        labChecks={progress.labChecks}
-        onToggleLabCheck={onToggleLabCheck}
-        onNavigate={onNavigate}
-      />
-    </div>
-  );
+  const withLab = (gameId: GameId, game: ReactNode) => {
+    const gameBridge = bridge ? bridge.gameBridges[gameId] : null;
+    return (
+      <div className="space-y-8">
+        {bridge && gameBridge && (
+          <section className="bg-sky-50 border border-sky-200 rounded-xl p-4 sm:p-5 space-y-1">
+            <p className="text-xs font-semibold text-sky-800 flex items-center gap-1.5">
+              <Compass className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+              Connect the Dots · {bridge.shortLabel} Lens
+            </p>
+            <p className="text-sm text-slate-800">{gameBridge.whyThisFitsYou}</p>
+            <p className="text-xs text-slate-600">
+              <span className="font-semibold text-slate-700">Familiar scenario:</span>{' '}
+              {gameBridge.familiarScenario}
+            </p>
+          </section>
+        )}
+        <Suspense
+          fallback={
+            <div
+              role="status"
+              className="h-96 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-sm text-slate-500"
+            >
+              Loading game…
+            </div>
+          }
+        >
+          {game}
+        </Suspense>
+        <RealLabPanel
+          lab={REAL_LABS[gameId]}
+          labChecks={progress.labChecks}
+          onToggleLabCheck={onToggleLabCheck}
+          onNavigate={onNavigate}
+        />
+      </div>
+    );
+  };
 
   if (activeGameId === 'day1-builder') {
     return withLab(
@@ -232,7 +251,9 @@ export function ArcadeView({
             IT Subject Arcade
           </h1>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-            Start with PC &amp; Request Builder on Day 1, then advance through binary circuits, packet routing, SQL &amp; Git workflows, Linux outage triage, and cloud architecture.
+            {bridge
+              ? `Tailored for ${bridge.shortLabel} (${bridge.familiarAnchor}): every simulation below connects to scenarios you already know.`
+              : 'Start with PC & Request Builder on Day 1, then advance through binary circuits, packet routing, SQL & Git workflows, Linux outage triage, and cloud architecture.'}
           </p>
         </div>
         <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap">
@@ -244,6 +265,7 @@ export function ArcadeView({
         {GAME_CATALOG.map((game) => {
           const mastered = progress.completedGames.includes(game.id);
           const best = progress.highScores[game.id];
+          const gameBridge = bridge ? bridge.gameBridges[game.id] : null;
 
           return (
             <article
@@ -413,6 +435,19 @@ export function ArcadeView({
                   <p className="text-sm text-slate-600 leading-relaxed">
                     {game.description}
                   </p>
+                  {bridge && gameBridge && (
+                    <div className="bg-sky-50 border border-sky-200 rounded-lg p-3 space-y-1 text-xs mt-2">
+                      <p className="font-semibold text-sky-800 flex items-center gap-1.5">
+                        <Compass className="w-3.5 h-3.5 text-sky-600 shrink-0" aria-hidden="true" />
+                        From {bridge.shortLabel}
+                      </p>
+                      <p className="text-slate-800 leading-relaxed">{gameBridge.whyThisFitsYou}</p>
+                      <p className="text-slate-600">
+                        <span className="font-semibold text-slate-700">Anchor:</span>{' '}
+                        {gameBridge.familiarScenario}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
 

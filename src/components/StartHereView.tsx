@@ -1,12 +1,15 @@
 import {useState} from 'react';
 import {ArrowRight, Compass, Gamepad2, Layers} from 'lucide-react';
+import {getBackgroundBridge} from '../data/backgroundBridges';
+import {PRIOR_BACKGROUNDS} from '../data/careerTracks';
 import {CURRICULUM_MODULES} from '../data/curriculum';
-import {IllustrationId, NavigateFn, UserProgress} from '../types';
+import {IllustrationId, NavigateFn, TrackId, UserProgress} from '../types';
 import {sound} from '../utils/sound';
 import {IllustrationDeck} from './IllustrationDeck';
 
 interface StartHereViewProps {
   progress: UserProgress;
+  onSelectBackground: (backgroundId: string, trackId: TrackId) => void;
   onNavigate: NavigateFn;
 }
 
@@ -150,12 +153,18 @@ const PILLARS: PillarItem[] = [
   },
 ];
 
-export function StartHereView({progress, onNavigate}: StartHereViewProps) {
+export function StartHereView({
+  progress,
+  onSelectBackground,
+  onNavigate,
+}: StartHereViewProps) {
   const [stageGroup, setStageGroup] = useState<IllustrationStageGroup>('day1');
   const [activePillar, setActivePillar] = useState<IllustrationId>('hardware-bus');
+  const [changingBackground, setChangingBackground] = useState(false);
 
   const visiblePillars = PILLARS.filter((p) => p.group === stageGroup);
   const current = PILLARS.find((p) => p.id === activePillar) ?? visiblePillars[0];
+  const bridge = getBackgroundBridge(progress.selectedBackgroundId);
 
   const handleGroupChange = (group: IllustrationStageGroup) => {
     sound.click();
@@ -168,6 +177,10 @@ export function StartHereView({progress, onNavigate}: StartHereViewProps) {
     CURRICULUM_MODULES.find(
       (m) => !progress.completedModuleIds.includes(m.id)
     ) ?? CURRICULUM_MODULES[0];
+
+  const isNextHeadStart = bridge
+    ? bridge.headStartModuleIds.includes(nextModule.id)
+    : false;
 
   return (
     <div className="space-y-10">
@@ -195,6 +208,74 @@ export function StartHereView({progress, onNavigate}: StartHereViewProps) {
                 {current.takeaway}
               </p>
             </div>
+
+            {bridge && !changingBackground ? (
+              <div className="bg-sky-50 border border-sky-200 rounded-lg p-4 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-sky-800 flex items-center gap-1.5">
+                    <Compass className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+                    Connect the Dots · For {bridge.shortLabel}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.click();
+                      setChangingBackground(true);
+                    }}
+                    className="text-xs font-medium text-sky-700 hover:text-sky-900 underline cursor-pointer shrink-0"
+                  >
+                    Switch field
+                  </button>
+                </div>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  {bridge.illustrationBridges[current.id]}
+                </p>
+              </div>
+            ) : (
+              <div className="bg-sky-50 border border-sky-200 rounded-lg p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-sky-800 flex items-center gap-1.5">
+                    <Compass className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+                    Translate every diagram into your background
+                  </p>
+                  {bridge && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.click();
+                        setChangingBackground(false);
+                      }}
+                      className="text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+                    >
+                      Done
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {PRIOR_BACKGROUNDS.map((bg) => {
+                    const selected = progress.selectedBackgroundId === bg.id;
+                    return (
+                      <button
+                        key={bg.id}
+                        type="button"
+                        onClick={() => {
+                          sound.click();
+                          onSelectBackground(bg.id, bg.primaryTrack);
+                          setChangingBackground(false);
+                        }}
+                        className={`text-left px-2.5 py-1.5 rounded-md border text-xs transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-sky-600 border-sky-600 text-white font-semibold'
+                            : 'bg-white border-slate-200 hover:border-sky-400 text-slate-700'
+                        }`}
+                      >
+                        {bg.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <button
@@ -279,6 +360,11 @@ export function StartHereView({progress, onNavigate}: StartHereViewProps) {
         <div>
           <p className="text-xs font-medium text-sky-700">
             Up Next in Your Path · {nextModule.tierLabel}
+            {bridge && (
+              <span className="text-slate-500">
+                {' '}· {isNextHeadStart ? `Head start for ${bridge.shortLabel}` : 'New technical territory'}
+              </span>
+            )}
           </p>
           <h2 className="text-lg font-bold text-slate-900 mt-0.5">
             {nextModule.title}

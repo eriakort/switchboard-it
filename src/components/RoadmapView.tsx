@@ -2,11 +2,14 @@ import {useEffect, useState} from 'react';
 import {
   ArrowRight,
   BookOpen,
+  Compass,
   FolderGit2,
   CheckCircle2,
   Gamepad2,
   RotateCcw,
 } from 'lucide-react';
+import {getBackgroundBridge, getModuleTransitionNote} from '../data/backgroundBridges';
+import {PRIOR_BACKGROUNDS} from '../data/careerTracks';
 import {CURRICULUM_MODULES} from '../data/curriculum';
 import {CAPSTONE_PROJECTS} from '../data/portfolioProjects';
 import {CurriculumModule, NavigateFn, TierNumber, TrackId, UserProgress} from '../types';
@@ -17,9 +20,12 @@ import {IllustrationDeck} from './IllustrationDeck';
 interface RoadmapViewProps {
   initialModuleId?: string | null;
   progress: UserProgress;
+  onSelectBackground: (backgroundId: string, trackId: TrackId) => void;
   onCompleteModule: (moduleId: string) => void;
   onNavigate: NavigateFn;
 }
+
+type CareerLensFilter = 'all' | 'head-start' | 'new-territory';
 
 const TIER_FILTERS: {value: 'all' | TierNumber; label: string}[] = [
   {value: 'all', label: 'All Tiers'},
@@ -42,11 +48,13 @@ const TRACK_FILTERS: {value: 'all' | TrackId; label: string}[] = [
 export function RoadmapView({
   initialModuleId,
   progress,
+  onSelectBackground,
   onCompleteModule,
   onNavigate,
 }: RoadmapViewProps) {
   const [tierFilter, setTierFilter] = useState<'all' | TierNumber>('all');
   const [trackFilter, setTrackFilter] = useState<'all' | TrackId>('all');
+  const [lensFilter, setLensFilter] = useState<CareerLensFilter>('all');
   const [selectedModuleId, setSelectedModuleId] = useState<string>(
     initialModuleId ?? CURRICULUM_MODULES[0].id
   );
@@ -55,21 +63,40 @@ export function RoadmapView({
     'idle' | 'correct' | 'incorrect'
   >('idle');
 
+  const bridge = getBackgroundBridge(progress.selectedBackgroundId);
+
   useEffect(() => {
     if (initialModuleId) {
       setTierFilter('all');
       setTrackFilter('all');
+      setLensFilter('all');
       setSelectedModuleId(initialModuleId);
       setSelectedAnswer(null);
       setAnswerFeedback('idle');
     }
   }, [initialModuleId]);
 
+  useEffect(() => {
+    if (!bridge) {
+      setLensFilter('all');
+    }
+  }, [bridge]);
+
+  const headStartCount = bridge
+    ? CURRICULUM_MODULES.filter((m) => bridge.headStartModuleIds.includes(m.id)).length
+    : 0;
+  const newTerritoryCount = bridge ? CURRICULUM_MODULES.length - headStartCount : 0;
+
   const filteredModules = CURRICULUM_MODULES.filter((mod) => {
     const matchesTier = tierFilter === 'all' || mod.tier === tierFilter;
     const matchesTrack =
       trackFilter === 'all' || mod.track === 'all' || mod.track === trackFilter;
-    return matchesTier && matchesTrack;
+    if (!bridge || lensFilter === 'all') {
+      return matchesTier && matchesTrack;
+    }
+    const isHeadStart = bridge.headStartModuleIds.includes(mod.id);
+    const matchesLens = lensFilter === 'head-start' ? isHeadStart : !isHeadStart;
+    return matchesTier && matchesTrack && matchesLens;
   });
 
   const activeModule: CurriculumModule =
@@ -81,6 +108,17 @@ export function RoadmapView({
   const completionPct = Math.round(
     (progress.completedModuleIds.length / CURRICULUM_MODULES.length) * 100
   );
+  const transitionNote = getModuleTransitionNote(
+    progress.selectedBackgroundId,
+    activeModule.id,
+    activeModule.illustrationId
+  );
+  const activeIsHeadStart = bridge
+    ? bridge.headStartModuleIds.includes(activeModule.id)
+    : false;
+  const activeIsPriorityStretch = bridge
+    ? bridge.priorityStretchModuleIds.includes(activeModule.id)
+    : false;
 
   const handleSelectModule = (id: string) => {
     sound.click();
@@ -179,48 +217,141 @@ export function RoadmapView({
             ))}
           </div>
         </div>
+
+        {/* Career-Transition Lens Bar */}
+        <div className="pt-4 border-t border-slate-100">
+          {bridge ? (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-slate-600 flex items-center gap-1.5">
+                <Compass className="w-3.5 h-3.5 text-sky-600 shrink-0" aria-hidden="true" />
+                <span>
+                  <span className="font-semibold text-slate-800">{bridge.shortLabel} Lens:</span>{' '}
+                  spot built-in head starts vs new technical territory ({bridge.familiarAnchor}).
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg shrink-0">
+                {(
+                  [
+                    {value: 'all', label: `All (${CURRICULUM_MODULES.length})`},
+                    {value: 'head-start', label: `Head Starts (${headStartCount})`},
+                    {value: 'new-territory', label: `New Territory (${newTerritoryCount})`},
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() => {
+                      sound.click();
+                      setLensFilter(item.value);
+                      setSelectedAnswer(null);
+                      setAnswerFeedback('idle');
+                    }}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                      lensFilter === item.value
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <p className="text-xs text-slate-600 flex items-center gap-1.5">
+                <Compass className="w-3.5 h-3.5 text-sky-600 shrink-0" aria-hidden="true" />
+                Coming from another field? Pick your background to mark built-in head starts and translate lessons:
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {PRIOR_BACKGROUNDS.map((bg) => (
+                  <button
+                    key={bg.id}
+                    type="button"
+                    onClick={() => {
+                      sound.click();
+                      onSelectBackground(bg.id, bg.primaryTrack);
+                    }}
+                    className="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {bg.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Two-Zone Sandbox Layout: Lesson List + Interactive Concept Workspace */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left List */}
         <div className="lg:col-span-4 space-y-2.5">
-          {filteredModules.map((mod, index) => {
-            const done = progress.completedModuleIds.includes(mod.id);
-            const active = activeModule.id === mod.id;
-            return (
+          {filteredModules.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-xl p-5 text-xs text-slate-600 space-y-2">
+              <p>No lessons match that exact combination of tier, track, and career lens.</p>
               <button
-                key={mod.id}
                 type="button"
-                onClick={() => handleSelectModule(mod.id)}
-                className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-white border-sky-600 shadow-sm'
-                    : 'bg-white border-slate-200 hover:border-slate-300'
-                }`}
+                onClick={() => {
+                  sound.click();
+                  setTierFilter('all');
+                  setTrackFilter('all');
+                  setLensFilter('all');
+                }}
+                className="text-sky-700 font-semibold underline cursor-pointer"
               >
-                <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1">
-                  <span>
-                    {String(index + 1).padStart(2, '0')}. {mod.tierLabel}
-                  </span>
-                  <span className="tabular-nums shrink-0">
-                    {done ? 'Completed' : `${mod.durationMinutes} min`}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-semibold text-slate-900">
-                    {mod.title}
-                  </h3>
-                  {done && (
-                    <CheckCircle2
-                      className="w-4 h-4 text-emerald-600 shrink-0"
-                      aria-label="Completed"
-                    />
-                  )}
-                </div>
+                Reset filters
               </button>
-            );
-          })}
+            </div>
+          ) : (
+            filteredModules.map((mod, index) => {
+              const done = progress.completedModuleIds.includes(mod.id);
+              const active = activeModule.id === mod.id;
+              const isHeadStart = bridge ? bridge.headStartModuleIds.includes(mod.id) : false;
+              const isPriorityStretch = bridge
+                ? bridge.priorityStretchModuleIds.includes(mod.id)
+                : false;
+
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  onClick={() => handleSelectModule(mod.id)}
+                  className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-white border-sky-600 shadow-sm'
+                      : 'bg-white border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1">
+                    <span>
+                      {String(index + 1).padStart(2, '0')}. {mod.tierLabel}
+                      {bridge && isHeadStart && (
+                        <span className="text-emerald-700 font-semibold"> · Head start</span>
+                      )}
+                      {bridge && !isHeadStart && isPriorityStretch && (
+                        <span className="text-amber-700 font-semibold"> · Priority new skill</span>
+                      )}
+                    </span>
+                    <span className="tabular-nums shrink-0">
+                      {done ? 'Completed' : `${mod.durationMinutes} min`}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-sm font-semibold text-slate-900">
+                      {mod.title}
+                    </h3>
+                    {done && (
+                      <CheckCircle2
+                        className="w-4 h-4 text-emerald-600 shrink-0"
+                        aria-label="Completed"
+                      />
+                    )}
+                  </div>
+                </button>
+              );
+            })
+          )}
         </div>
 
         {/* Right Interactive Lesson Deck */}
@@ -264,6 +395,40 @@ export function RoadmapView({
               {activeModule.mentalModel}
             </p>
           </div>
+
+          {/* Personalized Prior-Career Bridge Callout */}
+          {bridge && transitionNote && (
+            <div className="bg-sky-50 border border-sky-200 rounded-lg p-4 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-sky-800 flex items-center gap-1.5">
+                  <Compass className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+                  Connect the Dots · From Your {bridge.shortLabel} Experience
+                </p>
+                <span
+                  className={`text-xs font-semibold ${
+                    activeIsHeadStart
+                      ? 'text-emerald-700'
+                      : activeIsPriorityStretch
+                        ? 'text-amber-700'
+                        : 'text-slate-600'
+                  }`}
+                >
+                  {activeIsHeadStart
+                    ? 'Built-in head start'
+                    : activeIsPriorityStretch
+                      ? 'Priority new skill'
+                      : 'New technical territory'}
+                </span>
+              </div>
+              <p className="text-sm text-slate-800 leading-relaxed">
+                {transitionNote.connection}
+              </p>
+              <p className="text-xs text-slate-700 leading-relaxed pt-1 border-t border-sky-200/70">
+                <span className="font-semibold text-slate-900">How to leverage what you know:</span>{' '}
+                {transitionNote.leverageTip}
+              </p>
+            </div>
+          )}
 
           {/* Key Concepts */}
           <div className="space-y-2">
